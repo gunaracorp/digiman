@@ -185,7 +185,7 @@ Bila environment baru ter-reset: `bun install && bun run db:push && bun run db:r
 | `#/blog` · `#/blog/{slug}` | Indeks & pembaca artikel dwibahasa |
 | `#/proposal` | Studio penawaran + ekspor PDF |
 | `#/admin` | Panel admin + Analytics Mission Control |
-| `#/dashboard` | ⭐ **Portal Klien** — dashboard futuristik 30 fitur premium |
+| `#/dashboard` | ⭐ **Portal Klien** — register & login mandiri + dashboard futuristik 30 fitur premium |
 
 <details>
 <summary>🔐 <b>Akses Panel Admin</b> (klik untuk membuka)</summary>
@@ -193,6 +193,7 @@ Bila environment baru ter-reset: `bun install && bun run db:push && bun run db:r
 &nbsp;&nbsp;• URL: `https://digiman.id/#/admin`
 &nbsp;&nbsp;• Password default: tercatat pada tabel `SiteSetting` database (nilai awal `gunara165`) — **segera ganti setelah go-live**.
 &nbsp;&nbsp;• Sesi disimpan pada cookie aman `gunara_admin`.
+&nbsp;&nbsp;• Lupa password? Jalankan `bun run db:admin:reset` (env `ADMIN_USERNAME`/`ADMIN_PASSWORD`) untuk membuat ulang akun admin terdokumentasi.
 
 </details>
 
@@ -279,6 +280,10 @@ flowchart LR
 | 18 | 🗑️ **Siap-GitHub Murni** — tombol unduh kode sumber dihapus dari footer (diganti badge resmi → repo GitHub), snapshot zip & script `zip:source` dihapus dari repo | ✅ |
 | 19 | 🏛 **GENESIS STAGE 1 — HOLDING MODE** — section **Arsitektur Holding** `#holding` (kartu induk + 4 pilar ekosistem + tata kelola, ID/EN), security headers, `ARCHITECTURE.md` · `SECURITY.md` · `CONTRIBUTING.md` · `CHANGELOG.md` · `LICENSE`, GitHub Actions CI (lint·typecheck·build), template PR & issue, Dependabot | ✅ |
 | 20 | 🟢 **KATALOG WHATSAPP BUSINESS & 33 LAYANAN** — migrasi slug v3 (10 slug diselaraskan dengan pustaka konten editorial → 11 layanan kembali kaya konten), 6 layanan baru (Legal Drafting, Aplikasi Sistem, **WhatsApp Business API**, **Google Business Profile**, **Marketplace & TikTok Shop**, **Branding Katalog**) + konten landing lengkap, halaman **`/katalog-whatsapp`** (165 tombol salin + CSV impor massal + gambar persegi 1024×1024 per layanan), redirect 301 slug lama | ✅ |
+| 21 | 🔐 **GERBANG PORTAL KLIEN** — register & login mandiri untuk Portal Klien `#/dashboard`: akun klien dibuat sendiri, sesi cookie aman, validasi zod + React Hook Form, alur register → me → dashboard → logout terverifikasi E2E | ✅ |
+| 22 | 💰 **UPDATE HARGA DESEMBER 2026** — pendirian PT mulai **Rp 7 jt** (modal dasar < Rp 5 M) / **Rp 9,5 jt** (modal dasar > Rp 5 M), **perubahan alamat PT Rp 5 jt**, **pendirian CV Rp 4 jt** — 13 titik harga di 7 file tersinkron satu sumber kebenaran (`src/lib/catalog.ts`) + FAQ JSON-LD ikut otomatis | ✅ |
+| 23 | 🧹 **SEMPURNA SEBELUM RELAUNCH** — `tsc --noEmit` 0 error seluruh repo, ESLint exit 0, **E2E 32/32 PASS** (15 halaman publik + gerbang portal klien + admin), util reset password admin `db:admin:reset`, worklog lengkap | ✅ |
+| 24 | 🧬 **KONSOLIDASI REPO SATU MAIN** — seluruh 10 branch side (8 dependabot + `master` + vercel-analytics) digabung ke `main` lalu dihapus → riwayat tunggal tanpa dualisme; dependensi termutakhir (`@hookform/resolvers` 7.0.9 · `@mdxeditor/editor` 4.5.0 · `react-hook-form` 7.92.0 · `react-resizable-panels` 4.26.0 · `@types/react` 19.3.3) terverifikasi lint·typecheck·build hijau; **proteksi branch `main` aktif** (anti force-push & penghapusan) | ✅ |
 
 ---
 
@@ -286,7 +291,7 @@ flowchart LR
 
 - 🧪 TypeScript `strict` — `tsc --noEmit` bersih pada seluruh `src/`
 - 🧹 ESLint exit 0
-- 🖥️ Terverifikasi end-to-end dengan browser automation: render, interaksi, PDF, JSON-LD, responsivitas mobile/desktop
+- 🖥️ Terverifikasi end-to-end dengan browser automation: **32/32 PASS** (Desember 2026) — render, interaksi, PDF, JSON-LD, responsivitas mobile/desktop, gerbang portal klien & admin
 - 🦴 Bebas hydration mismatch (semua tanggal dipatok `Asia/Jakarta`, korpus SEO deterministik)
 - ♿ Aksesibilitas: semantik HTML, ARIA, `prefers-reduced-motion`, target sentuh ≥44px
 
