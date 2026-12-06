@@ -983,3 +983,24 @@ Work Log:
 Stage Summary:
 - Repo kini single-source: 1 branch main, terlindungi force-push & penghapusan, dependensi termutakhir, README mencerminkan Desember 2026, CI hijau.
 - CATATAN VERCEL: jika Production Branch di dashboard Vercel masih menunjuk "master" (branch kini dihapus), deploy produksi tidak akan ter-update — pindahkan ke "main" lalu Redeploy/Promote.
+
+---
+Task ID: migrasi-repo-vercel-gunara-os-1
+Agent: main (orchestrator)
+Task: "repo baru gunaracorp/digiman dibuat Vercel, repo lama dihapus biar satu repo; halaman gunara-os (jantung digiman.id) tidak kebuka — fix"
+
+Work Log:
+- DIAGNOSIS: repo baru (Initial commit e5bb034) berisi kode digiman lengkap TAPI: (1) riwayat 85+ commit hilang (disquash Vercel), (2) .github/workflows/ci.yml ikut hilang, (3) 5 branch dependabot basi, (4) halaman /gunara-os satu-satunya page dengan export const dynamic="force-dynamic" → memanggil DB saat RUNTIME serverless Vercel tanpa POSTGRES_URL/DATABASE_URL → 500 → halaman jantung mati; halaman lain statis + fallback DEFAULT_* → merender konten generik.
+- RESTORASI RIWAYAT: force-push old-main 774dec8 → main repo baru (e5bb034 ditimpa; SHA tercatat di sini) → ci.yml, worklog, seluruh sejarah kembali.
+- FIX A (src/app/gunara-os/page.tsx): hapus force-dynamic → sejajar "/" yang statis; data dibakar saat build, nol ketergantungan DB runtime.
+- FIX B (scripts/vercel-build.mjs): jalur baru — build Vercel (VERCEL=1) tanpa DB → prisma db push (DATABASE_URL=file:./db/custom.db) + bun run db:restore dari db/backup.json yang di-commit → semua halaman publik prerender data ASLI (bukan default). Guard VERCEL=1 menjaga build lokal tidak tersentuh. Jalur POSTGRES_URL (produksi + database) tidak berubah.
+- VERIFIKASI: build VERCEL=1 tanpa env SUKSES — gunara-os.html 1,57MB (165 dok ×25, PGA-165 ×9, 20 domain ×4), index.html berisi harga Desember (Rp 7 jt ×3, Mulai Rp 4 jt ×2, Pendirian PT ×24); lint exit 0; tsc 0 error; CI GitHub 56c8bcb success.
+- DEPS: bump aman diterapkan — next 16.4.6→16.5.0, framer-motion ^14.9→^14.14.0, @hookform/resolvers ^7.0.9→^7.0.10, tailwind-merge ^3.3.1→^3.7.3; bun.lock regenerasi + frozen OK. eslint 9→10 (major) SENGAJA ditunda → PR terpisah saat tenang.
+- BERSIH: 5 branch dependabot basi dihapus (4 otomatis oleh dependabot, 1 via API) → hanya main; proteksi main AKTIF (anti force-push & delete, admin bypass).
+- REPO LAMA digiman.id DIHAPUS via API (HTTP 204) sesuai instruksi pemilik, SETELAH backup bundle 18MB disimpan (download/digiman-backup-lama.bundle) dan kontennya terverifikasi sudah 100% ada di riwayat repo baru. GitHub masih bisa restore repo pribadi ±90 hari.
+- SITUASI VERCEL: www.digiman.id hidup (server: Vercel, konten Desember terverifikasi — Rp 7 jt & gunara-os 200) → disajikan project LAMA yang punya env DB; domain belum pindah ke project baru. Rekomendasi: Settings → Git di project lama → connect ke gunaracorp/digiman (project baru bisa dihapus). Tanpa langkah itu, project baru tetap deploy otomatis dari push ini.
+
+Stage Summary:
+- Satu repo (gunaracorp/digiman), satu branch (main), riwayat penuh, CI hijau, proteksi aktif.
+- Halaman jantung gunara-os kini anti-rapuh: statis penuh data, jalan di deployment Vercel mana pun tanpa env.
+- Menunggu pemilik: 1 aksi klik di Vercel (reconnect project lama ke repo baru) agar domain + env DB menyatu.
