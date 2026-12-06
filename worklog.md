@@ -966,3 +966,20 @@ Work Log:
 
 Stage Summary:
 - Empat harga keputusan pemilik kini hidup di seluruh permukaan situs (katalog, beranda, paket-harga, halaman detail + seksi biaya + FAQ, i18n, katalog WhatsApp via DB) — satu sumber kebenaran tetap src/lib/catalog.ts + sinkron DB terverifikasi.
+
+---
+Task ID: konsolidasi-satu-main-1
+Agent: main (orchestrator)
+Task: "hapus semua branch, mergerkan branch hingga hanya 1 main saja, updates semua readme dengan fitur terupdates, aktifkan proteksi branch main"
+
+Work Log:
+- AUDIT 11 branch: 3 sudah 100% tergabung (prisma/client-7.10.1, react-syntax-highlighter-16.1.2, vercel-analytics) → hapus tanpa kehilangan; 6 dependabot punya 1 commit bump package.json masing-masing; master = sejarah terpisah (unrelated histories) berisi scaffold Oktober "firstS commitss" (ad4bf20), tertinggal 85 commit → isinya usang, TIDAK di-merge (menghindari resurrect kode lama), branch dihapus dengan SHA tercatat di sini.
+- MERGE DEPENDABOT sebagai satu commit konsolidasi d959940: @hookform/resolvers ^6.0.2→^7.0.9 (7.0.8 tersulai), @mdxeditor/editor ^3.39.1→^4.5.0, react-hook-form ^7.60.0→^7.92.0, react-resizable-panels ^4.19.1→^4.26.0, @types/react ^19→^19.3.3; bun.lock diregenerasi.
+- VERIFIKASI ALA CI: bun install --frozen-lockfile OK, prisma db push OK, lint exit 0 (1 warning legacy: unused eslint-disable di client-portal-gate.tsx 176 — non-blocking), tsc --noEmit 0 error, build produksi SUKSES. CI GitHub pada 0c00657 = success.
+- README: changelog #21–#24 (gerbang Portal Klien, harga Desember, sempurna pre-relaunch, konsolidasi satu-main), rute #/dashboard + register/login, util db:admin:reset di panduan admin, E2E 32/32 di jaminan kualitas (0c00657).
+- PUSH 40b2e1c..0c00657 ke main; 10 branch remote dihapus → API /branches = 1 (main).
+- PROTEKSI BRANCH main aktif via API: allow_force_pushes=false, allow_deletions=false, enforce_admins=false (pemilik tetap bisa override), tanpa required review (workflow solo developer tetap lancar).
+
+Stage Summary:
+- Repo kini single-source: 1 branch main, terlindungi force-push & penghapusan, dependensi termutakhir, README mencerminkan Desember 2026, CI hijau.
+- CATATAN VERCEL: jika Production Branch di dashboard Vercel masih menunjuk "master" (branch kini dihapus), deploy produksi tidak akan ter-update — pindahkan ke "main" lalu Redeploy/Promote.
