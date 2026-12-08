@@ -19,6 +19,13 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     // React rules
     "react-hooks/exhaustive-deps": "off",
     "react-hooks/purity": "off",
+    // Aturan BARU eslint-plugin-react-hooks 7.1 (aktif sejak eslint-config-next
+    // 16.5.0). 13 pola lama di admin/dashboard/os-explorer/blog-reader dan
+    // opengraph-image terdeteksi — pola fetch-on-change & JSX-dalam-try/catch
+    // yang berfungsi baik. Dinonaktifkan agar upgrade lint tidak mengubah
+    // perilaku aplikasi; migrasi kodenya dijadwalkan sebagai PR terpisah.
+    "react-hooks/set-state-in-effect": "off",
+    "react-hooks/error-boundaries": "off",
     "react/no-unescaped-entities": "off",
     "react/display-name": "off",
     "react/prop-types": "off",
