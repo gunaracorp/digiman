@@ -173,7 +173,6 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: PortalUser) => void }) {
       >
         {/* Logo & heading */}
         <div className="mb-7 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-emblem.png"
             alt="Logo PT Digital Bisnis Manajemen"

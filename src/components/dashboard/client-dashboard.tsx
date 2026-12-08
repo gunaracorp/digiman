@@ -9,7 +9,7 @@
  * jam live WIB (F02) · notifikasi (F13) · print/PDF (F27) · state robust (F30).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTheme, ThemeProvider } from "next-themes";
 import {
@@ -137,43 +137,76 @@ function DashboardShell({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/dashboard", { cache: "no-store" });
-      const json: unknown = await res.json();
-      if (!res.ok) {
-        const msg = (json as { error?: string })?.error ?? `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      const raw = json as DashboardData;
-      // Normalisasi defensif — seksi opsional tetap aman dirender (F30).
-      setData({
-        ...raw,
-        milestones: raw.milestones ?? [],
-        activities: raw.activities ?? [],
-        meetings: raw.meetings ?? [],
-        legalitas: raw.legalitas ?? [],
-        digitalisasi: raw.digitalisasi ?? [],
-        goals: raw.goals ?? [],
-        team: raw.team ?? [],
-        files: raw.files ?? [],
-        achievements: raw.achievements ?? [],
-        notifications: raw.notifications ?? [],
-        messages: raw.messages ?? [],
-      });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat data.");
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
+  // Muat data dashboard pakai promise chain (bukan async/await): aturan
+  // react-hooks/set-state-in-effect menandai setState di blok catch try/await,
+  // sementara callback .then/.catch/.finally dianggap posisi asinkron yang sah.
+  useEffect(() => {
+    fetch("/api/dashboard", { cache: "no-store" })
+      .then(async (res) => {
+        const json: unknown = await res.json();
+        if (!res.ok) {
+          const msg = (json as { error?: string })?.error ?? `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+        const raw = json as DashboardData;
+        // Normalisasi defensif — seksi opsional tetap aman dirender (F30).
+        setData({
+          ...raw,
+          milestones: raw.milestones ?? [],
+          activities: raw.activities ?? [],
+          meetings: raw.meetings ?? [],
+          legalitas: raw.legalitas ?? [],
+          digitalisasi: raw.digitalisasi ?? [],
+          goals: raw.goals ?? [],
+          team: raw.team ?? [],
+          files: raw.files ?? [],
+          achievements: raw.achievements ?? [],
+          notifications: raw.notifications ?? [],
+          messages: raw.messages ?? [],
+        });
+      })
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : "Gagal memuat data.");
+        setData(null);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Coba lagi dari ErrorState — dipanggil dari handler (bukan effect), jadi
+  // setState sinkron di sini sah; pola fetch sama dengan effect di atas.
+  const retryLoad = () => {
+    setError(null);
+    setLoading(true);
+    setData(null);
+    fetch("/api/dashboard", { cache: "no-store" })
+      .then(async (res) => {
+        const json: unknown = await res.json();
+        if (!res.ok) {
+          const msg = (json as { error?: string })?.error ?? `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+        const raw = json as DashboardData;
+        setData({
+          ...raw,
+          milestones: raw.milestones ?? [],
+          activities: raw.activities ?? [],
+          meetings: raw.meetings ?? [],
+          legalitas: raw.legalitas ?? [],
+          digitalisasi: raw.digitalisasi ?? [],
+          goals: raw.goals ?? [],
+          team: raw.team ?? [],
+          files: raw.files ?? [],
+          achievements: raw.achievements ?? [],
+          notifications: raw.notifications ?? [],
+          messages: raw.messages ?? [],
+        });
+      })
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : "Gagal memuat data.");
+        setData(null);
+      })
+      .finally(() => setLoading(false));
+  };
 
   // F02 — jam WIB + greeting (hanya setelah mount → bebas hydration mismatch).
   const now = useNow(1000);
@@ -187,27 +220,37 @@ function DashboardShell({
   // F01 — palette state; listener Ctrl/⌘+K ada di <CommandPalette>.
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // F13 — notifikasi dibaca (state lokal, reset saat data berganti).
-  const [allRead, setAllRead] = useState(false);
-  useEffect(() => setAllRead(false), [data]);
+  // F13 — notifikasi dibaca: simpan referensi snapshot data saat ditandai; saat
+  // data baru turun referensinya tak cocok → otomatis kembali "belum dibaca"
+  // (turunan murni, tanpa effect/reset manual).
+  const [allReadFor, setAllReadFor] = useState<DashboardData | null>(null);
+  const allRead = allReadFor !== null && allReadFor === data;
+  const markAllRead = () => setAllReadFor(data);
 
-  // F18 — pesan chat lokal (optimistik).
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  useEffect(() => {
-    if (data) setMessages(data.messages);
-  }, [data]);
+  // F18 — pesan chat lokal (optimistik): override per snapshot data; saat data
+  // baru turun override kedaluwarsa otomatis dan pesan server yang tampil.
+  const [chatOverride, setChatOverride] = useState<{
+    for: DashboardData;
+    msgs: ChatMessage[];
+  } | null>(null);
+  const messages =
+    chatOverride && chatOverride.for === data ? chatOverride.msgs : data?.messages ?? [];
   const sendChat = (text: string) => {
     if (!data) return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `local-${Date.now()}`,
-        from: "me",
-        sender: data.project.clientName,
-        text,
-        time: new Date().toISOString(),
-      },
-    ]);
+    const base = chatOverride && chatOverride.for === data ? chatOverride.msgs : data.messages;
+    setChatOverride({
+      for: data,
+      msgs: [
+        ...base,
+        {
+          id: `local-${Date.now()}`,
+          from: "me",
+          sender: data.project.clientName,
+          text,
+          time: new Date().toISOString(),
+        },
+      ],
+    });
   };
 
   // F28 — sidebar collapse + scrollspy sederhana.
@@ -279,7 +322,7 @@ function DashboardShell({
             onOpenPalette={() => setPaletteOpen(true)}
             notifications={data?.notifications ?? []}
             allRead={allRead}
-            onMarkAllRead={() => setAllRead(true)}
+            onMarkAllRead={markAllRead}
             now={now}
             isLight={isLight}
             onToggleTheme={toggleTheme}
@@ -299,7 +342,7 @@ function DashboardShell({
             </div>
 
             {loading && <LoadingGrid label={t("dash.loading")} />}
-            {!loading && error && <ErrorState message={error} onRetry={load} label={{ retry: t("dash.error.retry"), title: t("dash.error.title") }} />}
+            {!loading && error && <ErrorState message={error} onRetry={retryLoad} label={{ retry: t("dash.error.retry"), title: t("dash.error.title") }} />}
 
             {!loading && !error && data && (
               <div className="space-y-10 md:space-y-12">

@@ -58,14 +58,7 @@ function Carousel({
     },
     plugins
   )
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false)
-  const [canScrollNext, setCanScrollNext] = React.useState(false)
-
-  const onSelect = React.useCallback((api: CarouselApi) => {
-    if (!api) return
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-  }, [])
+  const [, bumpScrollTick] = React.useState(0)
 
   const scrollPrev = React.useCallback(() => {
     api?.scrollPrev()
@@ -93,16 +86,23 @@ function Carousel({
     setApi(api)
   }, [api, setApi])
 
+  // Status tombol dibaca murni saat render (canScrollPrev/Next di bawah) sehingga
+  // akurat sejak api tersedia; langganan event embla hanya memicu render ulang —
+  // setState tidak dipanggil sinkron di effect (aturan set-state-in-effect).
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
+    const onSel = () => bumpScrollTick((t) => t + 1)
+    api.on("reInit", onSel)
+    api.on("select", onSel)
 
     return () => {
-      api?.off("select", onSelect)
+      api?.off("reInit", onSel)
+      api?.off("select", onSel)
     }
-  }, [api, onSelect])
+  }, [api])
+
+  const canScrollPrev = api ? api.canScrollPrev() : false
+  const canScrollNext = api ? api.canScrollNext() : false
 
   return (
     <CarouselContext.Provider

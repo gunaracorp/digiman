@@ -37,8 +37,10 @@ export default function MessagesPage() {
   const [selected, setSelected] = useState<Msg | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // setState pertama di sini terjadi setelah await — bebas aturan
+  // react-hooks/set-state-in-effect; status "loading" disetel di titik pemicu
+  // (ganti chip filter, patch sukses, hapus pesan) yang memanggil load.
   const load = useCallback(async (f: Filter) => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/admin/messages?filter=${f}`);
       const json = await res.json();
@@ -62,6 +64,7 @@ export default function MessagesPage() {
     if (res.ok) {
       const json = await res.json().catch(() => ({}));
       if (json.message) setSelected((s) => (s && s.id === json.message.id ? json.message : s));
+      setLoading(true);
       load(filter);
     }
   };
@@ -75,6 +78,7 @@ export default function MessagesPage() {
     if (!confirm(`Hapus pesan dari "${m.name}"? Tindakan ini permanen.`)) return;
     await fetch(`/api/admin/messages/${m.id}`, { method: "DELETE" });
     setSelected(null);
+    setLoading(true);
     load(filter);
   };
 
@@ -110,7 +114,10 @@ export default function MessagesPage() {
         {TABS.map((t) => (
           <button
             key={t.key}
-            onClick={() => setFilter(t.key)}
+            onClick={() => {
+              setLoading(true);
+              setFilter(t.key);
+            }}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
               filter === t.key
                 ? "border border-gold/40 bg-gradient-to-r from-yellow-300/15 to-transparent text-gold-light"

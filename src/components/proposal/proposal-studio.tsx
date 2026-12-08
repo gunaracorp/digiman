@@ -146,13 +146,32 @@ export default function ProposalStudio() {
   const [data, setData] = useState<GunaraApiResponse | null>(null);
   const [status, setStatus] = useState<LoadStatus>("loading");
 
+  /* ── Preset dari Gunara OS Explorer: dibaca SEKALI saat mount pertama, kuncinya lalu dihapus.
+     Komponen ini hanya di-mount client-side oleh app-router (hash #/proposal), dan
+     readDocCodes() ter-guard try/catch — initializer murni di sini aman & bebas
+     hydration mismatch tanpa perlu effect. */
+  const [mountPreset] = useState<{ preset: string | null; docCodes: string[] }>(() => {
+    try {
+      const preset = window.sessionStorage.getItem(PRESET_KEY);
+      const docCodes = readDocCodes();
+      window.sessionStorage.removeItem(PRESET_KEY);
+      window.sessionStorage.removeItem(DOCS_KEY);
+      return { preset, docCodes };
+    } catch {
+      // sessionStorage bisa diblokir (private mode) — perlakukan kosong.
+      return { preset: null, docCodes: [] };
+    }
+  });
+
   // Wizard
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<ClientForm>(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
-  const [mode, setMode] = useState<Mode>("package");
-  const [packageCode, setPackageCode] = useState<string | null>(null);
-  const [selectedDocs, setSelectedDocs] = useState<string[]>([]);
+  const [mode, setMode] = useState<Mode>(
+    mountPreset.preset ? "package" : mountPreset.docCodes.length > 0 ? "custom" : "package"
+  );
+  const [packageCode, setPackageCode] = useState<string | null>(mountPreset.preset);
+  const [selectedDocs, setSelectedDocs] = useState<string[]>(mountPreset.docCodes);
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [stepError, setStepError] = useState<string | null>(null);
 
@@ -169,7 +188,9 @@ export default function ProposalStudio() {
 
   /* ── Muat data master ── */
   const loadData = useCallback(async () => {
-    setStatus("loading");
+    // setStatus("loading") dilakukan di titik pemicu: saat mount status awal
+    // memang "loading", tombol coba lagi menyetelnya di handler. Di sini setState
+    // pertama terjadi setelah await — bebas aturan set-state-in-effect.
     try {
       const res = await fetch("/api/gunara", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -183,26 +204,23 @@ export default function ProposalStudio() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
-
-  /* ── Preset dari Gunara OS Explorer (dibaca sekali saat mount, lalu dihapus) ── */
-  useEffect(() => {
-    try {
-      const preset = window.sessionStorage.getItem(PRESET_KEY);
-      const docCodes = readDocCodes();
-      if (docCodes.length > 0) setSelectedDocs(docCodes);
-      if (preset) {
-        setMode("package");
-        setPackageCode(preset);
-      } else if (docCodes.length > 0) {
-        setMode("custom");
-      }
-      window.sessionStorage.removeItem(PRESET_KEY);
-      window.sessionStorage.removeItem(DOCS_KEY);
-    } catch {
-      // sessionStorage bisa diblokir (private mode) — abaikan dengan aman.
-    }
+    // Muat data pakai promise chain (bukan async/await): aturan
+    // react-hooks/set-state-in-effect menandai setState di blok catch
+    // try/await, sementara callback .then/.catch dianggap posisi asinkron
+    // yang sah. loadData() tetap tersedia untuk tombol "Coba lagi" (handler).
+    fetch("/api/gunara", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<GunaraApiResponse>;
+      })
+      .then((json) => {
+        setData(json);
+        setStatus("ready");
+      })
+      .catch(() => {
+        setData(null);
+        setStatus("error");
+      });
   }, []);
 
   /* ── Scroll ke atas saat pindah langkah / buka preview ── */
@@ -415,7 +433,14 @@ export default function ProposalStudio() {
 
       <main className="relative">
         {status === "loading" && <StudioSkeleton />}
-        {status === "error" && <StudioError onRetry={() => void loadData()} />}
+        {status === "error" && (
+          <StudioError
+            onRetry={() => {
+              setStatus("loading");
+              loadData();
+            }}
+          />
+        )}
 
         {status === "ready" && (
           <>

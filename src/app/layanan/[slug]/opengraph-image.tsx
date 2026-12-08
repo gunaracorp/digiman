@@ -18,7 +18,36 @@ export default async function Image({
 }) {
   const { slug } = await params;
 
-  let card = (
+  // Resolusi data dipisah dari konstruksi JSX: JSX tidak dibangun di dalam
+  // try/catch (aturan react-hooks/error-boundaries) karena error saat render
+  // komponen memang tidak tertangkap try/catch — blok di bawah murni pengambilan
+  // data; kartu disusun SETELAH blok try selesai.
+  type ServiceRow = Awaited<ReturnType<typeof getSiteData>>["services"][number];
+  let service: ServiceRow | null = null;
+  let categoryLabel = "";
+  let heroSub = "";
+  try {
+    const data = await getSiteData();
+    service = data.services.find((s) => s.slug === slug) ?? null;
+    if (service) {
+      const content = getServiceContent(slug);
+      categoryLabel = CATEGORY_LABEL[service.category] ?? service.category;
+      heroSub = content?.heroSub ?? service.desc;
+    }
+  } catch {
+    // DB bermasalah → kartu generik di bawah tetap terbit
+  }
+
+  const card = service ? (
+    <OgCard
+      kicker={categoryLabel}
+      chip={service.price}
+      title={service.title}
+      sub={heroSub}
+      titleMax={85}
+      footerLeft={service.price}
+    />
+  ) : (
     <OgCard
       kicker="Layanan"
       chip="DIGIMAN.ID"
@@ -26,27 +55,6 @@ export default async function Image({
       sub="Konsultasi gratis — balasan kurang dari 1×24 jam."
     />
   );
-
-  try {
-    const data = await getSiteData();
-    const service = data.services.find((s) => s.slug === slug);
-    if (service) {
-      const content = getServiceContent(slug);
-      const categoryLabel = CATEGORY_LABEL[service.category] ?? service.category;
-      card = (
-        <OgCard
-          kicker={categoryLabel}
-          chip={service.price}
-          title={service.title}
-          sub={content?.heroSub ?? service.desc}
-          titleMax={85}
-          footerLeft={service.price}
-        />
-      );
-    }
-  } catch {
-    // DB bermasalah → kartu generik di atas tetap terbit
-  }
 
   return renderOg(card);
 }

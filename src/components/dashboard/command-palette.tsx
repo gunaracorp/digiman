@@ -7,6 +7,7 @@
  */
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Boxes,
   Globe,
@@ -68,6 +69,7 @@ export function CommandPalette({
   isLight,
 }: CommandPaletteProps) {
   const { t, locale, setLocale } = useI18n();
+  const router = useRouter();
 
   // F01 — daftarkan/musnahkan listener pintasan global saat palette terpasang.
   useEffect(() => {
@@ -145,7 +147,7 @@ export function CommandPalette({
         <CommandGroup heading={t("dash.palette.links")}>
           <CommandItem
             value="gunara os explorer dokumen"
-            onSelect={() => run(() => (window.location.href = "/gunara-os"))}
+            onSelect={() => run(() => router.push("/gunara-os"))}
             className="gap-3"
           >
             <Boxes className="text-gold" aria-hidden="true" />

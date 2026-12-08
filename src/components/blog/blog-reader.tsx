@@ -66,18 +66,24 @@ type Status = "loading" | "ok" | "notfound" | "error";
 
 /**
  * Pembaca artikel penuh — dirender saat hash #route-blog/{slug}.
- * Fetch GET /api/blog?slug=... ; scroll ke atas saat mount;
- * state dibersihkan (abort + reset) saat slug berubah / keluar artikel.
+ * Fetch GET /api/blog?slug=... ; scroll ke atas saat mount.
+ * Reset state dilakukan lewat remount (app-router memasang komponen ini dengan
+ * key={route.slug}) — effect di bawah murni fetch asinkron: setState hanya
+ * setelah await atau di dalam callback event/cleanup.
  */
 export default function BlogReader({ slug }: { slug: string }) {
   const [post, setPost] = useState<BlogPostData | null>(null);
   const [status, setStatus] = useState<Status>("loading");
-  const [shareUrl, setShareUrl] = useState("");
+  // URL share dihasilkan sekali per mount (initializer murni) — key={route.slug}
+  // membuat nilai selalu cocok dengan artikel aktif tanpa perlu effect.
+  const [shareUrl] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : `${window.location.origin}${window.location.pathname}#route-blog/${slug}`
+  );
 
   useEffect(() => {
     const ac = new AbortController();
-    setPost(null);
-    setStatus("loading");
     window.scrollTo({ top: 0, behavior: "smooth" });
     (async () => {
       try {
@@ -103,12 +109,6 @@ export default function BlogReader({ slug }: { slug: string }) {
     })();
     // Cleanup: batalkan fetch saat slug berubah / komponen dilepas — state bersih.
     return () => ac.abort();
-  }, [slug]);
-
-  useEffect(() => {
-    setShareUrl(
-      `${window.location.origin}${window.location.pathname}#route-blog/${slug}`,
-    );
   }, [slug]);
 
   // ── Loading skeleton ──

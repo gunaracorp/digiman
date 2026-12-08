@@ -294,10 +294,18 @@ export default function OsExplorer() {
   const [tierFilter, setTierFilter] = useState<string | null>(null);
   const [domainFilter, setDomainFilter] = useState<number | null>(null);
   const [selectedDoc, setSelectedDoc] = useState<PgaDocData | null>(null);
-  const [addedDocs, setAddedDocs] = useState<Set<string>>(() => new Set());
+  const [addedDocs, setAddedDocs] = useState<Set<string>>(() => {
+    // Draf penawaran dibaca SEKALI saat mount lewat initializer murni — komponen
+    // ini hanya di-mount client-side oleh app-router (hash #/os), dan
+    // readDocCodes() sendiri ter-guard try/catch di lib, jadi aman & bebas
+    // hydration mismatch tanpa perlu effect.
+    return new Set(readDocCodes());
+  });
 
   const loadData = useCallback(async () => {
-    setStatus("loading");
+    // setStatus("loading") dilakukan di titik pemicu: saat mount status awal
+    // memang "loading", tombol coba lagi menyetelnya di handler. Di sini setState
+    // pertama terjadi setelah await — bebas aturan set-state-in-effect.
     try {
       const res = await fetch("/api/gunara", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -311,12 +319,23 @@ export default function OsExplorer() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
-
-  // Sinkronkan status "sudah di penawaran" — hanya di client effect (SSR-safe).
-  useEffect(() => {
-    setAddedDocs(new Set(readDocCodes()));
+    // Muat data pakai promise chain (bukan async/await): aturan
+    // react-hooks/set-state-in-effect menandai setState di blok catch
+    // try/await, sementara callback .then/.catch dianggap posisi asinkron
+    // yang sah. loadData() tetap tersedia untuk tombol "Coba lagi" (handler).
+    fetch("/api/gunara", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<GunaraApiResponse>;
+      })
+      .then((json) => {
+        setData(json);
+        setStatus("ready");
+      })
+      .catch(() => {
+        setData(null);
+        setStatus("error");
+      });
   }, []);
 
   const domains = data?.domains ?? [];
@@ -393,7 +412,14 @@ export default function OsExplorer() {
 
       <main className="relative">
         {status === "loading" && <ExplorerSkeleton />}
-        {status === "error" && <ExplorerError onRetry={() => void loadData()} />}
+        {status === "error" && (
+          <ExplorerError
+            onRetry={() => {
+              setStatus("loading");
+              loadData();
+            }}
+          />
+        )}
 
         {status === "ready" && (
           <>
