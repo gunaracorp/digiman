@@ -19,6 +19,14 @@ function createAdapter() {
   if (process.env.POSTGRES_URL) {
     return new PrismaPg({ connectionString: process.env.POSTGRES_URL });
   }
+  // Runtime Vercel (VERCEL=1) tanpa Postgres: jalur SQLite DETERMINISTIK ke
+  // file yang dibuat saat build dari db/backup.json dan di-bundle via
+  // outputFileTracingIncludes (next.config.ts). DATABASE_URL dari dashboard
+  // sengaja diabaikan di lingkungan Vercel — nilai lama (mis. milik repo lama)
+  // bisa menunjuk file yang tidak ada di Lambda dan membuat semua query gagal.
+  if (process.env.VERCEL) {
+    return new PrismaLibSql({ url: "file:./db/custom.db" });
+  }
   return new PrismaLibSql({
     url: process.env.DATABASE_URL ?? "file:./db/custom.db",
   });

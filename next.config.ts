@@ -29,6 +29,17 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // ── DATABASE FILE-BASED DI LAMBDA VERCEL ──
+  // Saat build Vercel tanpa POSTGRES_URL, scripts/vercel-build.mjs memulihkan
+  // db/custom.db dari db/backup.json. Prisma membukanya saat RUNTIME dengan
+  // jalur relatif "file:./db/custom.db" — tanpa tracing di bawah ini file itu
+  // TIDAK ikut ter-bundle ke serverless function (bukan dependensi statis
+  // yang dilacak NFT) → semua query gagal instan (503/500) walau halaman
+  // statis sehat. Tambalan ini menyertakan seluruh folder db/ ke setiap
+  // Lambda & ke output standalone.
+  outputFileTracingIncludes: {
+    "/**": ["./db/**"],
+  },
   // ── DEV STABILITY (mencegah hydration mismatch di preview iframe) ──
   // 1) allowedDevOrigins: origin preview platform diajukan sebagai origin
   //    resmi untuk resource /_next/* — menghilangkan cross-origin warning

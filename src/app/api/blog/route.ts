@@ -75,9 +75,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ posts: rows.map(parseBlogCard) });
   } catch (e) {
     console.error("[api/blog]", e);
+    // Konsisten dengan /api/gunara: kegagalan DB dilaporkan 503 (Service
+    // Unavailable) — bukan 500 — agar klien bisa membedakan "server salah"
+    // dari "database sedang tidak tersedia" dan menampilkan fallback.
     return NextResponse.json(
-      { error: "Terjadi kesalahan server." },
-      { status: 500 },
+      { error: "Layanan data blog tidak tersedia — coba lagi nanti." },
+      { status: 503 },
     );
   }
 }

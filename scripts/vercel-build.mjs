@@ -18,19 +18,24 @@ import { execSync } from "node:child_process";
 
 const url = process.env.POSTGRES_URL;
 
-if (!url && !(process.env.VERCEL === "1" && !process.env.DATABASE_URL)) {
+if (!url && process.env.VERCEL !== "1") {
   console.warn(
-    "[build] Tidak ada POSTGRES_URL / bukan build Vercel tanpa DB — lewati provisioning (mode lokal developer)."
+    "[build] Tidak ada POSTGRES_URL / bukan build Vercel — lewati provisioning (mode lokal developer)."
   );
   process.exit(0);
 }
 
 if (!url) {
+  // PENTING: provisi dijalankan APA PUN nilai DATABASE_URL di dashboard.
+  // Nilai lama (mis. warisan repo lama / path yang tak ada di Lambda) tidak
+  // boleh mencegah provisi — runtime (src/lib/db.ts, cabang VERCEL) membaca
+  // jalur deterministik file:./db/custom.db, jadi file ini WAJIB ada hasil
+  // build dan ikut ter-bundle via outputFileTracingIncludes (next.config.ts).
   console.log(
-    "[build] Vercel tanpa POSTGRES_URL/DATABASE_URL — provisioning SQLite dari db/backup.json (di-commit)..."
+    "[build] Vercel tanpa POSTGRES_URL — provisioning SQLite dari db/backup.json (di-commit) ke file:./db/custom.db..."
   );
   // Prisma CLI membaca URL dari prisma.config.ts (POSTGRES_URL ?? DATABASE_URL).
-  // Jalur file konsisten dengan default runtime src/lib/db.ts: file:./db/custom.db
+  // Jalur file konsisten dengan cabang VERCEL di src/lib/db.ts: file:./db/custom.db
   execSync("prisma db push --accept-data-loss", {
     stdio: "inherit",
     env: { ...process.env, DATABASE_URL: "file:./db/custom.db" },
