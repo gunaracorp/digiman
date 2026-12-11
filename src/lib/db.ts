@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
@@ -7,17 +8,44 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 /**
- * Arsitektur Prisma 7/8: koneksi dibangun lewat driver adapter.
+ * Mode database hasil build (db/mode.json ditulis scripts/vercel-build.mjs
+ * dan ikut ter-bundle via outputFileTracingIncludes).
  *
- * DUAL-MODE (satu kode, dua lingkungan — perilaku produksi tidak berubah):
- * - Produksi (Vercel/Postgres): POSTGRES_URL terpasang → PrismaPg
- *   (node-postgres), persis seperti semula.
- * - Sandbox/hosting file-based (SQLite, jalur resmi .env.example):
- *   tanpa POSTGRES_URL → PrismaLibSql memakai DATABASE_URL "file:…".
+ * Kenapa perlu: generated Prisma Client memvalidasi kesesuaian driver
+ * adapter dengan provider schema — adapter-pg + client sqlite meledak dengan
+ * PrismaClientInitializationError. Pada jalur FALLBACK (Postgres gagal saat
+ * build), client yang di-bundle adalah SQLITE sementara POSTGRES_URL bisa
+ * saja masih terpasang di env Vercel → keputusan runtime WAJIB mengikuti
+ * penanda build, bukan sekadar env.
  */
+function bundleDbMode(): "postgres" | "sqlite" | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync("db/mode.json", "utf8"));
+    if (parsed && typeof parsed === "object" && "mode" in parsed) {
+      const mode = (parsed as { mode?: unknown }).mode;
+      if (mode === "postgres" || mode === "sqlite") return mode;
+    }
+    return null;
+  } catch {
+    // Build lokal tanpa provisioning (mode developer) — pakai logika env.
+    return null;
+  }
+}
+
 function createAdapter() {
-  if (process.env.POSTGRES_URL) {
-    return new PrismaPg({ connectionString: process.env.POSTGRES_URL });
+  const mode = bundleDbMode();
+  if (process.env.POSTGRES_URL && mode !== "sqlite") {
+    const connectionString = process.env.POSTGRES_URL;
+    // Prisma Postgres (db.prisma.io, *.prisma-data.net) mewajibkan TLS —
+    // driver pg tidak selalu mengaktifkannya otomatis dari connection string.
+    const isPrismaPostgres =
+      /@(?:[\w.-]+\.)?(?:db\.prisma\.io|prisma-data\.net):/.test(
+        connectionString
+      );
+    return new PrismaPg({
+      connectionString,
+      ...(isPrismaPostgres ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
   }
   // Runtime Vercel (VERCEL=1) tanpa Postgres: jalur SQLite DETERMINISTIK ke
   // file yang dibuat saat build dari db/backup.json dan di-bundle via

@@ -73,6 +73,8 @@ server.log
 .zscripts/
 db/custom.db
 db/custom.db.backup-*
+# penanda mode database hasil build (postgres|sqlite) — diturunkan vercel-build.mjs
+db/mode.json
 *.pid
 
 # Private legal and identity documents

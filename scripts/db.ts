@@ -15,7 +15,16 @@ import { PrismaClient } from "@prisma/client";
 
 export function createPrismaClient(): PrismaClient {
   const adapter = process.env.POSTGRES_URL
-    ? new PrismaPg({ connectionString: process.env.POSTGRES_URL })
+    ? new PrismaPg({
+        connectionString: process.env.POSTGRES_URL,
+        // Prisma Postgres (db.prisma.io, *.prisma-data.net) mewajibkan TLS —
+        // driver pg tidak selalu mengaktifkannya otomatis dari URL koneksi.
+        ...(/@(?:[\w.-]+\.)?(?:db\.prisma\.io|prisma-data\.net):/.test(
+          process.env.POSTGRES_URL
+        )
+          ? { ssl: { rejectUnauthorized: false } }
+          : {}),
+      })
     : new PrismaLibSql({
         url: process.env.DATABASE_URL ?? "file:./db/custom.db",
       });

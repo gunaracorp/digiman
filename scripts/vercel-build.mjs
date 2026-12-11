@@ -3,50 +3,94 @@
  *
  * Dipanggil oleh `npm run build` sebelum `next build`.
  *
- * 1) POSTGRES_URL tersedia (produksi Vercel + database): sinkronkan skema
- *    (`prisma db push` — tanpa --accept-data-loss, sehingga perubahan skema
- *    yang destruktif akan gagal keras alih-alih diam-diam menghapus data
- *    produksi), lalu provision data (seed hanya bila database masih kosong).
- * 2) TANPA database sama sekali (project Vercel yang baru dibuat, deployment
- *    pratinjau dependabot): provisioning SQLite dari `db/backup.json` yang
- *    ikut di-commit — menjalankan build dengan data asli sehingga seluruh
- *    halaman publik (yang dirender statis) memuat konten lengkap, bukan
- *    default generik. Hanya aktif di lingkungan Vercel (VERCEL=1) agar build
- *    lokal developer tidak pernah menimpa database kerjanya.
+ * 1) POSTGRES_URL tersedia (produksi Vercel + database nyata, mis. Prisma
+ *    Postgres db.prisma.io): `prisma db push` (prisma.config.ts otomatis
+ *    memakai schema provider "postgresql" saat POSTGRES_URL ada — tanpa itu
+ *    CLI menolak URL Postgres dengan P1013 dan build gagal sebelum next
+ *    build) + generate + provision (seed hanya bila database kosong).
+ *    GAGAL (DB mati/URL salah) → JATUH ke jalur SQLite: build tetap hijau
+ *    dan situs tetap ter-deploy dengan data snapshot, alih-alih deployment
+ *    macet selamanya di build lama. API DB tetap 503 (jujur) sampai
+ *    Postgres diperbaiki; perbaikan berikutnya tinggal redeploy.
+ * 2) VERCEL tanpa POSTGRES_URL (project baru, pratinjau dependabot):
+ *    provisioning SQLite dari `db/backup.json` yang ikut di-commit.
+ * 3) Lokal developer (bukan VERCEL): skip — tidak pernah menimpa DB kerja.
  */
 import { execSync } from "node:child_process";
+import fs from "node:fs";
+
+function run(cmd, env = process.env) {
+  execSync(cmd, { stdio: "inherit", env });
+}
+
+/**
+ * Tulis penanda mode database yang dibaca RUNTIME (src/lib/db.ts).
+ *
+ * Alasannya krusial: generated Prisma Client memvalidasi kesesuaian driver
+ * adapter dengan provider schema (adapter-pg + client sqlite → crash saat
+ * build/runtime). Penanda membuat keputusan runtime DETERMINISTIK mengikuti
+ * apa yang benar-benar terjadi saat build:
+ * - mode "postgres" → runtime pakai PrismaPg (POSTGRES_URL).
+ * - mode "sqlite"   → runtime PAKSA jalur SQLite walau POSTGRES_URL masih
+ *   terpasang di env Vercel (jalur fallback) — cocok dengan client sqlite
+ *   hasil generate, file db/custom.db ter-bundle via outputFileTracingIncludes.
+ * File ikut ter-bundle karena tracing ./db/** di next.config.ts.
+ */
+function writeDbMode(mode) {
+  fs.writeFileSync(
+    "db/mode.json",
+    `${JSON.stringify({ mode, at: new Date().toISOString() }, null, 2)}\n`
+  );
+  console.log(`[build] Mode database runtime: ${mode} (db/mode.json)`);
+}
 
 const url = process.env.POSTGRES_URL;
+const isVercel = process.env.VERCEL === "1";
 
-if (!url && process.env.VERCEL !== "1") {
+if (!url && !isVercel) {
   console.warn(
-    "[build] Tidak ada POSTGRES_URL / bukan build Vercel — lewati provisioning (mode lokal developer)."
+    "[build] Bukan build Vercel & tanpa POSTGRES_URL — lewati provisioning (mode lokal developer)."
   );
   process.exit(0);
 }
 
-if (!url) {
-  // PENTING: provisi dijalankan APA PUN nilai DATABASE_URL di dashboard.
-  // Nilai lama (mis. warisan repo lama / path yang tak ada di Lambda) tidak
-  // boleh mencegah provisi — runtime (src/lib/db.ts, cabang VERCEL) membaca
-  // jalur deterministik file:./db/custom.db, jadi file ini WAJIB ada hasil
-  // build dan ikut ter-bundle via outputFileTracingIncludes (next.config.ts).
-  console.log(
-    "[build] Vercel tanpa POSTGRES_URL — provisioning SQLite dari db/backup.json (di-commit) ke file:./db/custom.db..."
-  );
-  // Prisma CLI membaca URL dari prisma.config.ts (POSTGRES_URL ?? DATABASE_URL).
-  // Jalur file konsisten dengan cabang VERCEL di src/lib/db.ts: file:./db/custom.db
-  execSync("prisma db push --accept-data-loss", {
-    stdio: "inherit",
-    env: { ...process.env, DATABASE_URL: "file:./db/custom.db" },
-  });
-  console.log("[build] Memulihkan data dari db/backup.json (db:restore)...");
-  execSync("bun run db:restore", { stdio: "inherit" });
-  process.exit(0);
+if (url) {
+  try {
+    console.log(
+      "[build] Jalur Postgres: menyinkronkan skema (schema postgresql diturunkan otomatis oleh prisma.config.ts)..."
+    );
+    run("prisma db push");
+    // Pastikan Prisma Client yang di-bundle cocok dengan provider postgresql
+    // (postinstall sudah generate, ini belt-and-braces).
+    run("prisma generate");
+    console.log("[build] Provisioning data (seed hanya bila database kosong)...");
+    run("tsx scripts/provision.ts");
+    writeDbMode("postgres");
+    process.exit(0);
+  } catch (error) {
+    console.error(
+      `[build] ⚠️  Jalur Postgres gagal: ${error instanceof Error ? error.message : String(error)}`
+    );
+    console.error(
+      "[build] ⚠️  FALLBACK ke SQLite snapshot: deployment tetap jalan dan seluruh data baca tersaji (mode baca); tulis ke database menunggu POSTGRES_URL diperbaiki lalu redeploy."
+    );
+  }
 }
 
-console.log("[build] Menyinkronkan skema database (prisma db push)...");
-execSync("prisma db push", { stdio: "inherit" });
+// Jalur SQLite (VERCEL tanpa Postgres ATAU fallback dari kegagalan Postgres).
+// POSTGRES_URL DIHAPUS dari env proses ini supaya prisma.config.ts memakai
+// schema "sqlite" (bukan schema postgres dengan URL file → P1013) dan
+// src/lib/db.ts memakai jalur file — bukan mencoba koneksi Postgres.
+const sqliteEnv = { ...process.env };
+delete sqliteEnv.POSTGRES_URL;
+sqliteEnv.DATABASE_URL = "file:./db/custom.db";
 
-console.log("[build] Provisioning data (seed hanya bila database kosong)...");
-execSync("tsx scripts/provision.ts", { stdio: "inherit" });
+console.log("[build] Provisi SQLite ke file:./db/custom.db (dari db/backup.json)...");
+run("prisma db push --accept-data-loss", sqliteEnv);
+// Regenerate client sebagai SQLITE — krusial pada jalur fallback: postinstall
+// tadi meng-generate client POSTGRES (POSTGRES_URL masih ada saat install).
+run("prisma generate", sqliteEnv);
+console.log("[build] Memulihkan data dari db/backup.json (db:restore)...");
+run("bun run db:restore", sqliteEnv);
+writeDbMode("sqlite");
+process.exit(0);
