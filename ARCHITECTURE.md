@@ -1,7 +1,7 @@
 # 🏛 ARCHITECTURE — DIGIMAN.ID Digital Holding Platform
 
 > Dokumen arsitektur induk (Genesis Doctrine). Diperbarui setiap keputusan berdampak besar.
-> Status: **Genesis Stage 1 selesai** — roadmap Stage 2+ ada di §10.
+> Status: **Genesis Stage 1 & 2 selesai** — roadmap Stage 3+ ada di §10.
 
 ---
 
@@ -197,7 +197,7 @@ DATABASE_URL (SQLite file / Postgres) + env dari .env.example
 | Stage | Isi | Status |
 |---|---|---|
 | **1** | Tata kelola repo (CI, PR/issue template, LICENSE, SECURITY/CONTRIBUTING/CHANGELOG/ARCHITECTURE), security headers, **section Arsitektur Holding** di landing | ✅ |
-| **2** | Data model holding: `Business`/`Venture`/`Brand` entities + Admin CRUD + section Businesses dinamis | ⏳ |
+| **2** | Data model holding: `BusinessUnit` + `Insight` (docs/DATA-MODEL.md) + Admin CRUD (`/admin/bisnis`, `/admin/insight`) + `/genesis` DB-driven dengan fallback statis | ✅ |
 | **3** | Angkat hash-router → App Router nyata (about/businesses/insights/careers), rate limiting | ⏳ |
 | **4** | Autentikasi Portal Klien (NextAuth), CSP ketat, audit log | ⏳ |
 | **5** | PostgreSQL + Supabase Storage, observability, i18n lanjutan | ⏳ |

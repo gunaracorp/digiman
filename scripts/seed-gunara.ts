@@ -5,6 +5,7 @@
 import { createPrismaClient } from "./db";
 import { readFileSync } from "fs";
 import path from "path";
+import { BUSINESS_UNITS, INSIGHTS } from "../src/content/holding";
 
 const prisma = createPrismaClient();
 
@@ -475,6 +476,45 @@ async function main() {
     await prisma.siteSetting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
   console.log(`SiteSetting: ${SETTINGS.length}`);
+
+  // ── Genesis Stage 2: unit holding & insights (dari holding.ts) ──
+  // Upsert by key/slug — konten yang sudah diedit lewat panel tidak tertimpa.
+  for (const [index, unit] of BUSINESS_UNITS.entries()) {
+    await prisma.businessUnit.upsert({
+      where: { key: unit.key },
+      update: {},
+      create: {
+        key: unit.key,
+        name: unit.name,
+        tagline: unit.tagline,
+        sector: unit.sector,
+        stage: unit.stage,
+        description: unit.description,
+        focus: JSON.stringify(unit.focus),
+        attributes: JSON.stringify(unit.attributes),
+        order: index,
+        visible: true,
+      },
+    });
+  }
+  console.log(`BusinessUnit: ${BUSINESS_UNITS.length}`);
+
+  for (const insight of INSIGHTS) {
+    await prisma.insight.upsert({
+      where: { slug: insight.slug },
+      update: {},
+      create: {
+        slug: insight.slug,
+        title: insight.title,
+        excerpt: insight.excerpt,
+        category: insight.category,
+        readMinutes: insight.readMinutes,
+        publishedAt: new Date(Date.now() - insight.daysAgo * 86_400_000),
+        featured: insight.featured,
+      },
+    });
+  }
+  console.log(`Insight: ${INSIGHTS.length}`);
 
   console.log("Seed GUNARA OS selesai.");
 }

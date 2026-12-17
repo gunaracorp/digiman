@@ -353,3 +353,42 @@ model Post {
 
   @@index([published, date])
 }
+
+// ─── Genesis Stage 2: arsitektur holding & editorial (docs/DATA-MODEL.md) ───
+
+/// Katalog unit holding — dirender #ekosistem & #bisnis di /genesis.
+/// Seed dari src/content/holding.ts (BUSINESS_UNITS); admin CRUD /admin/bisnis.
+/// Fallback statis tetap hidup bila DB kosong/gagal (business-data.ts).
+model BusinessUnit {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  tagline     String
+  sector      String
+  stage       String   @default("Building") // "Operating" | "Building" | "Genesis"
+  description String
+  focus       String   @default("[]") // JSON array string — area fokus unit
+  attributes  String   @default("[]") // JSON array string [{label,value}] — chips metrik
+  order       Int      @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+}
+
+/// Editorial insights — dirender #insights di /genesis.
+/// Seed dari src/content/holding.ts (INSIGHTS); admin CRUD /admin/insight.
+model Insight {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  category    String
+  readMinutes Int      @default(5)
+  publishedAt DateTime @default(now())
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([publishedAt])
+}

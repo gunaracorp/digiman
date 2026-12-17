@@ -49,7 +49,8 @@ The catalogue of holding units rendered by `#ekosistem` / `#bisnis`. Seeded from
 | `stage` | `String` | Maturity stage per unit: `Operating` \| `Building` \| `Genesis` |
 | `description` | `String` | Long-form description |
 | `focus` | `String` | Focus areas summary |
-| `metrics` | `String` | Unit metrics payload (JSON-encoded key/value pairs rendered as metric chips) |
+| `attributes` | `String` | Unit metric chips (JSON-encoded array of `{label,value}` — di-implement 0.21.0; nama mengikuti komponen `Ecosystem`/`BusinessPortfolio`) |
+| `visible` | `Boolean` | Tayang di halaman publik (`true` default) — kontrol dari panel admin |
 | `order` | `Int` | Display order in the holding tree / portfolio |
 
 **Indexes:** unique on `key`; secondary index on `order` recommended for sorted listing (**recommended** — verify against schema).

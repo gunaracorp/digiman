@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Settings, Network, Briefcase, MessageSquareQuote, CircleHelp,
   UserRound, ExternalLink, LogOut, Menu, X, ShieldCheck, Type, MapPin,
   ImageIcon, Inbox, LayoutTemplate, Search, Users, History, DatabaseBackup,
-  Command, ChevronRight, Newspaper, FileSpreadsheet,
+  Command, ChevronRight, Newspaper, FileSpreadsheet, Boxes, Sparkles,
 } from "lucide-react";
 
 /** Definisi nav bergrup — tampil sesuai peran */
@@ -30,6 +30,8 @@ const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
       { href: "/admin/beranda", label: "Beranda (Hero)", icon: Type, roles: ["SUPERADMIN", "EDITOR"] },
       { href: "/admin/layanan", label: "Layanan", icon: Briefcase, roles: ["SUPERADMIN", "EDITOR"] },
       { href: "/admin/struktur", label: "Struktur Perusahaan", icon: Network, roles: ["SUPERADMIN", "EDITOR"] },
+      { href: "/admin/bisnis", label: "Portofolio Bisnis", icon: Boxes, roles: ["SUPERADMIN", "EDITOR"] },
+      { href: "/admin/insight", label: "Insight Genesis", icon: Sparkles, roles: ["SUPERADMIN", "EDITOR"] },
       { href: "/admin/kantor", label: "Kantor & Cabang", icon: MapPin, roles: ["SUPERADMIN", "EDITOR"] },
       { href: "/admin/testimoni", label: "Testimoni", icon: MessageSquareQuote, roles: ["SUPERADMIN", "EDITOR"] },
       { href: "/admin/faq", label: "FAQ", icon: CircleHelp, roles: ["SUPERADMIN", "EDITOR"] },

@@ -284,6 +284,7 @@ flowchart LR
 | 22 | 💰 **UPDATE HARGA DESEMBER 2026** — pendirian PT mulai **Rp 7 jt** (modal dasar < Rp 5 M) / **Rp 9,5 jt** (modal dasar > Rp 5 M), **perubahan alamat PT Rp 5 jt**, **pendirian CV Rp 4 jt** — 13 titik harga di 7 file tersinkron satu sumber kebenaran (`src/lib/catalog.ts`) + FAQ JSON-LD ikut otomatis | ✅ |
 | 23 | 🧹 **SEMPURNA SEBELUM RELAUNCH** — `tsc --noEmit` 0 error seluruh repo, ESLint exit 0, **E2E 32/32 PASS** (15 halaman publik + gerbang portal klien + admin), util reset password admin `db:admin:reset`, worklog lengkap | ✅ |
 | 24 | 🧬 **KONSOLIDASI REPO SATU MAIN** — seluruh 10 branch side (8 dependabot + `master` + vercel-analytics) digabung ke `main` lalu dihapus → riwayat tunggal tanpa dualisme; dependensi termutakhir (`@hookform/resolvers` 7.0.9 · `@mdxeditor/editor` 4.5.0 · `react-hook-form` 7.92.0 · `react-resizable-panels` 4.26.0 · `@types/react` 19.3.3) terverifikasi lint·typecheck·build hijau; **proteksi branch `main` aktif** (anti force-push & penghapusan) | ✅ |
+| 25 | 🏗 **GENESIS STAGE 2 — ARSITEKTUR HOLDING DB-DRIVEN** — model `BusinessUnit` + `Insight` (docs/DATA-MODEL.md), panel admin `/admin/bisnis` & `/admin/insight` (CRUD + urutan + featured + audit log), `/genesis` kini membaca database dengan fallback statis (halaman tak pernah mati), backup/restore mencakup kedua model, versi disinkronkan ke **0.21.0** | ✅ |
 
 ---
 

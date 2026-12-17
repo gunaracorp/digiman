@@ -31,6 +31,8 @@ const MODELS = [
   "invoice",
   "activityEvent",
   "meeting",
+  "businessUnit",
+  "insight",
 ] as const;
 
 const DATETIME_KEYS = new Set([

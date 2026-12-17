@@ -7,6 +7,54 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.21.0] — 2026-12-17: Genesis Stage 2 — Arsitektur Holding DB-Driven
+
+Pelaksanaan penuh Stage 2 roadmap Genesis (sebelumnya ⏳): katalog unit
+holding & editorial insights kini hidup dari database dengan panel admin,
+tanpa menghapus fallback statis yang menjadi desain resiliensi asli.
+
+### Added
+
+- **Model `BusinessUnit`** (prisma/schema.prisma) — key unik, name, tagline,
+  sector, stage (Operating/Building/Genesis), description, focus (JSON),
+  attributes (JSON chips metrik), order, visible; index pada `order`. Seed
+  idempoten dari katalog statis `src/content/holding.ts` (5 unit).
+- **Model `Insight`** — slug unik, title, excerpt, category, readMinutes,
+  publishedAt, featured; index pada `publishedAt`. Seed idempoten (4 entri).
+- **API admin baru** — `/api/admin/businesses` (GET/POST create-update +
+  reorder) & `/[id]` DELETE, `/api/admin/insights` (GET/POST) & `/[id]`
+  DELETE — semuanya di balik guard kanonik `requireAdmin`/`requireWrite`
+  dengan audit log (pola `team`/`offices`).
+- **Panel admin** — halaman `/admin/bisnis` (CRUD + chips metrik format
+  "Label = Nilai" + toggle sembunyi + naik/turun urutan) dan
+  `/admin/insight` (CRUD + toggle featured); entri nav baru di sidebar.
+- **Layer data `src/lib/business-data.ts`** — `getBusinessUnits()` &
+  `getInsights()` DB-first; bila DB kosong/gagal jatuh ke katalog statis
+  holding.ts (halaman /genesis tidak pernah mati).
+- **`/genesis` kini RSC async DB-driven** — section Ekosistem (#ekosistem),
+  Portofolio Bisnis (#bisnis), dan Insights (#insights) membaca database.
+- **Backup/restore** — `db-backup.ts` & `db-restore.ts` kini mencakup
+  businessUnit & insight; `db/backup.json` di-regenerasi (5 unit + 4
+  insight ikut ter-backup). Skrip util `scripts/restore-business-unit.ts`
+  untuk memulihkan satu unit dari katalog statis.
+
+### Fixed
+
+- **Versi package.json tidak sinkron** — `0.2.1` (usang) diselaraskan dengan
+  urutan CHANGELOG → `0.21.0`; mulai rilis ini satu sumber kebenaran versi.
+- **Branch remote basi dihapus** — `vercel/vercel-web-analytics-integrati-s47oeg`
+  (90ea6ea) hanya menambah `package-lock.json` yang memang sengaja tidak
+  dipakai repo (bun.lock); `@vercel/analytics` sudah terpasang di main
+  (commit 02278c4) → branch dihapus (SHA tercatat di worklog).
+
+### Verified
+
+- `tsc --noEmit` 0 error; `eslint .` exit 0; build produksi sukses (335
+  halaman statis); E2E: /genesis 200 membaca DB (uji CRUD → tayang →
+  pulih), API admin 401 tanpa sesi, halaman admin baru 200, 12 rute
+  publik sehat.
+
+
 ### [0.20.0] — 2026-11-08: Dokumen Legal Lengkap (Kebijakan Privasi & S&K)
 
 Perluasan menyeluruh kedua dokumen legal menjadi naskah berpasal penuh yang

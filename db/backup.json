@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": 1,
-  "exportedAt": "2026-10-24T22:59:33.689Z",
+  "exportedAt": "2026-12-17T23:45:47.047Z",
   "app": "digiman.id",
   "note": "Backup seluruh tabel. Pemulihan: bun run db:restore",
   "counts": {
@@ -20,7 +20,9 @@
    "clientProject": 1,
    "invoice": 5,
    "activityEvent": 8,
-   "meeting": 4
+   "meeting": 4,
+   "businessUnit": 5,
+   "insight": 4
   }
  },
  "data": {
@@ -4588,9 +4590,9 @@
     "readMinutes": 8,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.485Z",
+    "publishedAt": "2026-12-17T23:45:46.765Z",
     "createdAt": "2026-10-20T14:03:19.194Z",
-    "updatedAt": "2026-10-24T13:33:48.486Z"
+    "updatedAt": "2026-12-17T23:45:46.767Z"
    },
    {
     "id": "cmvgr7197009wrf1wy654xjmm",
@@ -4603,9 +4605,9 @@
     "readMinutes": 7,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.486Z",
+    "publishedAt": "2026-12-17T23:45:46.768Z",
     "createdAt": "2026-10-20T14:03:19.195Z",
-    "updatedAt": "2026-10-24T13:33:48.487Z"
+    "updatedAt": "2026-12-17T23:45:46.768Z"
    },
    {
     "id": "cmvgr7197009xrf1w494l172r",
@@ -4618,9 +4620,9 @@
     "readMinutes": 6,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.487Z",
+    "publishedAt": "2026-12-17T23:45:46.769Z",
     "createdAt": "2026-10-20T14:03:19.196Z",
-    "updatedAt": "2026-10-24T13:33:48.488Z"
+    "updatedAt": "2026-12-17T23:45:46.769Z"
    },
    {
     "id": "cmvgr7198009yrf1wnn3ke8eh",
@@ -4633,9 +4635,9 @@
     "readMinutes": 5,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.488Z",
+    "publishedAt": "2026-12-17T23:45:46.770Z",
     "createdAt": "2026-10-20T14:03:19.196Z",
-    "updatedAt": "2026-10-24T13:33:48.488Z"
+    "updatedAt": "2026-12-17T23:45:46.770Z"
    },
    {
     "id": "cmvgr7199009zrf1wrt1tdf4t",
@@ -4648,9 +4650,9 @@
     "readMinutes": 6,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.488Z",
+    "publishedAt": "2026-12-17T23:45:46.770Z",
     "createdAt": "2026-10-20T14:03:19.197Z",
-    "updatedAt": "2026-10-24T13:33:48.489Z"
+    "updatedAt": "2026-12-17T23:45:46.771Z"
    },
    {
     "id": "cmvgr719900a0rf1wfkkpkucq",
@@ -4663,9 +4665,9 @@
     "readMinutes": 5,
     "views": 0,
     "published": true,
-    "publishedAt": "2026-10-24T13:33:48.489Z",
+    "publishedAt": "2026-12-17T23:45:46.771Z",
     "createdAt": "2026-10-20T14:03:19.198Z",
-    "updatedAt": "2026-10-24T13:33:48.490Z"
+    "updatedAt": "2026-12-17T23:45:46.771Z"
    }
   ],
   "proposal": [],
@@ -4869,6 +4871,129 @@
     "scheduledAt": "2026-10-16T03:00:00.000Z",
     "durationMin": 45,
     "status": "DONE"
+   }
+  ],
+  "businessUnit": [
+   {
+    "id": "cmxs7jhnj005g45np5zsw3ge4",
+    "key": "kaji",
+    "name": "DIGIMAN Kaji",
+    "tagline": "Riset dan kecerdasan sebelum eksekusi.",
+    "sector": "Riset & Intelijen Bisnis",
+    "stage": "Operating",
+    "description": "Gerbang masuk setiap kerja sama. Kami mengkaji bisnis Anda secara utuh — pasar, proses, data, teknologi, tim — sehingga setiap keputusan berikutnya berdiri di atas bukti, bukan asumsi.",
+    "focus": "[\"Audit Digital\",\"Riset Pasar\",\"Studi Kelayakan\",\"Data & Insight\"]",
+    "attributes": "[{\"label\":\"Model\",\"value\":\"Kaji dulu, baru bangun\"},{\"label\":\"Peran\",\"value\":\"Gerbang masuk klien\"}]",
+    "order": 0,
+    "visible": true,
+    "createdAt": "2026-12-17T23:45:46.783Z",
+    "updatedAt": "2026-12-17T23:45:46.783Z"
+   },
+   {
+    "id": "cmxs7jhnl005h45nplnrmf0ha",
+    "key": "digital",
+    "name": "DIGIMAN Digital",
+    "tagline": "Membangun aset digital yang bekerja untuk Anda.",
+    "sector": "Teknologi & Produk",
+    "stage": "Operating",
+    "description": "Unit teknologi holding: website korporat, aplikasi, e-commerce, AI agent, dan otomasi — dibangun dengan standar produksi, bukan demo yang mengkilap lalu mati.",
+    "focus": "[\"Website Korporat\",\"Aplikasi Web & Mobile\",\"AI & Otomasi\",\"E-commerce\"]",
+    "attributes": "[{\"label\":\"Model\",\"value\":\"Build — Operate — Transfer\"},{\"label\":\"Standar\",\"value\":\"Production-grade, selalu\"}]",
+    "order": 1,
+    "visible": true,
+    "createdAt": "2026-12-17T23:45:46.785Z",
+    "updatedAt": "2026-12-17T23:45:46.785Z"
+   },
+   {
+    "id": "cmxs7jhnm005i45npxozyqi2i",
+    "key": "bisnis",
+    "name": "DIGIMAN Bisnis",
+    "tagline": "Membangun dan menumbuhkan lini bisnis.",
+    "sector": "Pengembangan Bisnis",
+    "stage": "Building",
+    "description": "Bisnis berarti ada bisnisnya: dari pendirian badan usaha, business plan, hingga venture building — kami membangun lini bisnis baru bersama Anda, dari nol legalitas sampai siap ekspansi.",
+    "focus": "[\"Legalitas Usaha\",\"Business Plan\",\"Venture Building\",\"Akses Pendanaan\"]",
+    "attributes": "[{\"label\":\"Model\",\"value\":\"Fee atau kemitraan\"},{\"label\":\"Horizon\",\"value\":\"Jangka panjang\"}]",
+    "order": 2,
+    "visible": true,
+    "createdAt": "2026-12-17T23:45:46.786Z",
+    "updatedAt": "2026-12-17T23:45:46.786Z"
+   },
+   {
+    "id": "cmxs7jhno005j45nptjdlhdgp",
+    "key": "manajemen",
+    "name": "DIGIMAN Manajemen",
+    "tagline": "Sistem yang mengurus detail, setiap hari.",
+    "sector": "Manajemen & Sistem",
+    "stage": "Building",
+    "description": "Manajemen berarti ada sistemnya: SOP, struktur organisasi, KPI, dashboard, dan tata kelola — sehingga bisnis Anda berjalan tanpa bergantung pada satu orang pun.",
+    "focus": "[\"SOP & Playbook\",\"Dashboard & ERP\",\"Keuangan & KPI\",\"Tata Kelola\"]",
+    "attributes": "[{\"label\":\"Model\",\"value\":\"Sistem dulu, baru skala\"},{\"label\":\"Prinsip\",\"value\":\"Terukur, dapat diaudit\"}]",
+    "order": 3,
+    "visible": true,
+    "createdAt": "2026-12-17T23:45:46.788Z",
+    "updatedAt": "2026-12-17T23:45:46.788Z"
+   },
+   {
+    "id": "cmxs7jhnq005k45npknmy694b",
+    "key": "akademi",
+    "name": "DIGIMAN Akademi",
+    "tagline": "Manusia yang menjalankan sistem.",
+    "sector": "Talenta & Literasi Digital",
+    "stage": "Genesis",
+    "description": "Sistem sebaik apa pun gagal tanpa manusia yang menguasainya. Akademi membekali direksi hingga tim muda dengan literasi digital yang aplikatif — bukan teori pamer.",
+    "focus": "[\"Kelas Eksekutif\",\"In-house Training\",\"Bootcamp\",\"Sertifikasi\"]",
+    "attributes": "[{\"label\":\"Status\",\"value\":\"Tahap perancangan\"},{\"label\":\"Misi\",\"value\":\"Digital untuk semua lini usaha\"}]",
+    "order": 4,
+    "visible": true,
+    "createdAt": "2026-12-17T23:45:46.790Z",
+    "updatedAt": "2026-12-17T23:45:46.790Z"
+   }
+  ],
+  "insight": [
+   {
+    "id": "cmxs7jhod005l45np565wycc0",
+    "slug": "holding-digital-butuh-arsitektur",
+    "title": "Mengapa holding digital butuh arsitektur, bukan sekadar website",
+    "excerpt": "Website adalah permukaannya. Arsitektur adalah sistemnya. Perbedaan keduanya menentukan apakah perusahaan bertumbuh atau sekadar tampil baik.",
+    "category": "Arsitektur",
+    "readMinutes": 6,
+    "publishedAt": "2026-12-08T23:45:46.790Z",
+    "featured": true,
+    "createdAt": "2026-12-17T23:45:46.813Z"
+   },
+   {
+    "id": "cmxs7jhof005m45npyldwv5z5",
+    "slug": "kaji-dulu-ekonomi-kehati-hatian",
+    "title": "Kaji dulu: ekonomi kehati-hatian di era digital",
+    "excerpt": "Biaya riset terlihat mahal sampai Anda menghitung biaya salah bangun. Data dari lapangan mengapa kaji dulu selalu lebih murah.",
+    "category": "Metode",
+    "readMinutes": 5,
+    "publishedAt": "2026-12-01T23:45:46.814Z",
+    "featured": false,
+    "createdAt": "2026-12-17T23:45:46.815Z"
+   },
+   {
+    "id": "cmxs7jhoh005n45npxl4k1p20",
+    "slug": "tujuh-lapis-arsitektur-digital",
+    "title": "Tujuh lapis langit digital: dari fondasi teknis hingga evolusi",
+    "excerpt": "Kerangka yang kami gunakan untuk mengevaluasi setiap keputusan teknis — dan mengapa urutannya tidak boleh dibalik.",
+    "category": "Framework",
+    "readMinutes": 8,
+    "publishedAt": "2026-11-26T23:45:46.816Z",
+    "featured": false,
+    "createdAt": "2026-12-17T23:45:46.817Z"
+   },
+   {
+    "id": "cmxs7jhoi005o45npo29m0soy",
+    "slug": "sistem-atau-mati",
+    "title": "Bisnis tanpa sistem: skenario pelan-pelan tenggelam",
+    "excerpt": "Yang tidak berdigital akan tertinggal — tapi yang berdigital tanpa sistem hanya tertinggal lebih lambat. Inilah jalan tengahnya.",
+    "category": "Manajemen",
+    "readMinutes": 7,
+    "publishedAt": "2026-11-13T23:45:46.817Z",
+    "featured": false,
+    "createdAt": "2026-12-17T23:45:46.818Z"
    }
   ]
  }

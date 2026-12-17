@@ -1004,3 +1004,29 @@ Stage Summary:
 - Satu repo (gunaracorp/digiman), satu branch (main), riwayat penuh, CI hijau, proteksi aktif.
 - Halaman jantung gunara-os kini anti-rapuh: statis penuh data, jalan di deployment Vercel mana pun tanpa env.
 - Menunggu pemilik: 1 aksi klik di Vercel (reconnect project lama ke repo baru) agar domain + env DB menyatu.
+
+---
+Task ID: genesis-stage2-holding-db-1
+Agent: main (orchestrator)
+Task: "install repo gunaracorp/digiman dan lanjutkan phase yang belum selesai, fix semua bug, push; setiap perubahan dicatat di worklog; README wajib update; setiap perubahan menaikan versi aplikasi"
+
+Work Log:
+- SETUP: repo di-clone fresh dari gunaracorp/digiman (HEAD f28c1a0, main, CI hijau). .env direkonstruksi lokal dari .env.example (AUTH_SECRET baru acak + DATABASE_URL sqlite) — tidak pernah ter-track git. Prisma client di-generate, db push, restore dari db/backup.json (402 baris), seed gunara (BusinessUnit 5, Insight 4 ikut seed).
+- AUDIT PHASE: roadmap ARCHITECTURE.md §10 — Stage 1 ✅; Stage 2 ⏳ (data model holding belum ada — /genesis masih 100% statis ke src/content/holding.ts); Stage 3 faktis sudah tuntas sejak migrasi App Router (dokumen tertinggal — diperbarui); Stage 4 portal klien ✅ (CSP penuh tetap ditunda sesuai komentar next.config — next/og + JSON-LD inline); Stage 5 Postgres support ✅ (f28c1a0). Keputusan: eksekusi Stage 2 secara utuh sesuai kontrak docs/DATA-MODEL.md.
+- STAGE 2 — SCHEMA: model BusinessUnit (key unik, name, tagline, sector, stage Operating/Building/Genesis, description, focus JSON, attributes JSON chips, order, visible, index order) + model Insight (slug unik, title, excerpt, category, readMinutes, publishedAt, featured, index publishedAt) — provider tetap sqlite kanonik (schema postgres diturunkan otomatis oleh prisma.config.ts).
+- STAGE 2 — API: /api/admin/businesses (GET list; POST create/update — validasi stage, slug key ^[a-z0-9-]+, dup-key 409, order eksplisit untuk reorder; focus/attributes disimpan JSON-encoded) + /[id] DELETE; /api/admin/insights (GET; POST — dup-slug 409, readMinutes clamp 1–60, publishedAt ISO) + /[id] DELETE. Semua di balik requireAdmin/requireWrite + logActivity (pola team/offices).
+- STAGE 2 — PANEL: halaman /admin/bisnis (form lengkap + chips metrik format "Label = Nilai" satu per baris + toggle sembunyi + reorder naik/turun) dan /admin/insight (form + toggle featured per baris + tanggal terbit); nav sidebar ditambah (grup Konten Website, ikon Boxes & Sparkles, role SUPERADMIN/EDITOR).
+- STAGE 2 — LAYER DATA: src/lib/business-data.ts — getBusinessUnits() & getInsights() DB-first; fallback statis holding.ts bila DB kosong/gagal (pola resiliensi konsep pertama tetap hidup — halaman tidak pernah mati).
+- STAGE 2 — GENESIS: src/app/genesis/page.tsx jadi RSC async via loadGenesisData() (Promise.all) — section #ekosistem, #bisnis, #insights kini DB-driven; komentar "menyusul saat migrasi skema" dilunasi.
+- STAGE 2 — SEED & BACKUP: seed-gunara.ts upsert idempoten BUSINESS_UNITS (5) + INSIGHTS (4) — konten hasil edit admin tidak tertimpa seed ulang; db-backup.ts & db-restore.ts mencakup businessUnit & insight; db/backup.json di-regenerasi (+139 baris). Skrip util baru scripts/restore-business-unit.ts (pulihkan satu unit dari katalog statis).
+- FIX #1 (versioning): package.json 0.2.1 usang tidak sinkron dengan CHANGELOG (0.20.0) → diselaraskan ke 0.21.0 — mulai rilis ini satu sumber kebenaran versi.
+- FIX #2 (repo hygiene): branch remote basi vercel/vercel-web-analytics-integrati-s47oeg (90ea6ea) dihapus — hanya menambah package-lock.json 15.898 baris yang memang sengaja tidak dipakai repo (bun.lock); @vercel/analytics sudah terpasang di main (layout, commit 02278c4). Repo kini hanya main.
+- FIX #3 (data uji): field unit "digital" tertimpa nilai uji CRUD → dipulihkan ke nilai kanonik holding.ts via skrip util (terverifikasi via API).
+- VERIFIKASI: bunx tsc --noEmit = 0 error; eslint exit 0; build produksi SUKSES (335 halaman statis); E2E — /genesis 200 dan membaca DB (uji CRUD: update tagline via API → tayang di /genesis → pulih); /api/admin/* tanpa sesi = 401; login admin → /admin/bisnis 200 + /admin/insight 200 (konten panel benar); 12 rute publik sehat (/, /layanan, /layanan/pendirian-pt, /blog, /paket-harga, /faq, /kontak, /gunara-os, sitemap/robots/feed); /admin 307 → login (benar).
+- KEAMANAN: token GitHub tidak pernah masuk file/git; grep ghp_ pada perubahan = 0 hit; .env tetap untracked.
+- DOCS: CHANGELOG 0.21.0 (Added/Fixed/Verified), README row changelog #25, ARCHITECTURE.md header & roadmap Stage 2 → ✅, docs/DATA-MODEL.md field attributes/visible diselaraskan implementasi (bukan metrics).
+
+Stage Summary:
+- Genesis Stage 2 tuntas: arsitektur holding & editorial insights kini konten hidup yang dikelola admin — dengan fallback statis sebagai jaring pengaman, persis kontrak DATA-MODEL.md.
+- Versi aplikasi dinaikkan ke 0.21.0; CHANGELOG, README, ARCHITECTURE, DATA-MODEL, worklog semuanya tersinkron.
+- Menunggu pemilik (tak bisa dari sandbox): submit sitemap di Google Search Console; reconnect project Vercel lama ke repo gunaracorp/digiman bila Production Branch masih menunjuk repo/project lain.

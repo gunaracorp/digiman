@@ -17,15 +17,13 @@ import { Technology } from "@/components/digiman/technology";
 import { Governance } from "@/components/digiman/governance";
 import { Dewan } from "@/components/digiman/dewan";
 import { Vision2125 } from "@/components/digiman/visi-2125";
-import { Insights, type InsightItem } from "@/components/digiman/insights";
+import { Insights } from "@/components/digiman/insights";
 import { Careers } from "@/components/digiman/careers";
 
 import {
-  BUSINESS_UNITS,
-  INSIGHTS,
   ORG,
-  type BusinessUnit,
 } from "@/content/holding";
+import { getBusinessUnits, getInsights } from "@/lib/business-data";
 
 /* ── Tipografi ASLI konsep pertama (dipulihkan dari layout asli) ── */
 const geistSans = Geist({
@@ -78,21 +76,16 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/* Unit bisnis & insights — sumber data konsep pertama (holding.ts).
-   Jalur DB (model BusinessUnit/Insight, lihat docs/DATA-MODEL.md)
-   menyusul saat migrasi skema; fallback statis adalah desain resiliensi
-   asli konsep ini. */
-const units: BusinessUnit[] = BUSINESS_UNITS;
-
-const insightItems: InsightItem[] = INSIGHTS.map((seed) => ({
-  slug: seed.slug,
-  title: seed.title,
-  excerpt: seed.excerpt,
-  category: seed.category,
-  readMinutes: seed.readMinutes,
-  publishedAt: new Date(Date.now() - seed.daysAgo * 86_400_000),
-  featured: seed.featured,
-}));
+/* Unit bisnis & insights — Genesis Stage 2: kini DB-driven dari model
+   BusinessUnit/Insight (docs/DATA-MODEL.md) via business-data.ts; katalog
+   statis holding.ts tetap menjadi fallback resiliensi bila DB kosong/gagal. */
+async function loadGenesisData() {
+  const [units, insightItems] = await Promise.all([
+    getBusinessUnits(),
+    getInsights(),
+  ]);
+  return { units, insightItems };
+}
 
 /** Structured data asli: Organization + WebSite + WebPage. */
 function GenesisJsonLd() {
@@ -158,7 +151,8 @@ function GenesisJsonLd() {
  * Geist + Instrument Serif dikembalikan setia via .genesis-theme —
  * tanpa mengubah satu pun halaman situs repo di sekitarnya.
  */
-export default function GenesisPage() {
+export default async function GenesisPage() {
+  const { units, insightItems } = await loadGenesisData();
   return (
     <div
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} genesis-theme flex min-h-screen flex-col`}

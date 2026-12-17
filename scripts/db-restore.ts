@@ -14,6 +14,8 @@ const prisma = createPrismaClient();
 
 // Urutan FK-aman untuk DELETE: child dulu; CREATE: parent dulu.
 const DELETE_ORDER = [
+  "insight",
+  "businessUnit",
   "invoice",
   "activityEvent",
   "meeting",
