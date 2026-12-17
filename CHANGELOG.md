@@ -7,6 +7,27 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.21.1] — 2026-12-17: Housekeeping Repo — Satu Branch Utuh
+
+Pemeliharaan ringan arsitektur repo: finalisasi kondisi **hanya `main`**
+yang diminta pemilik, tanpa perubahan kode aplikasi.
+
+### Fixed
+
+- **Ref basi lokal di-prune** — remote-tracking `origin/vercel/vercel-web-analytics-integrati-s47oeg`
+  (sisa snapshot clone sebelum branch dihapus) dibersihkan via `git fetch --prune`;
+  verifikasi ulang lewat API GitHub: daftar branch remote = `['main']` saja.
+- **Verifikasi sinkronisasi** — lokal `main` ≡ `origin/main` di SHA `4d3cd0c`
+  (feat Genesis Stage 2 v0.21.0); tidak ada commit tertinggal di branch mana pun.
+  Isi seluruh branch historis (10 branch lama + vercel-analytics) sudah
+  tergabung/terdokumentasi sejak konsolidasi 0.20.0 & penghapusan 0.21.0.
+
+### Verified
+
+- `git branch -a` lokal = hanya `main`; API branch = hanya `main`;
+  `git diff HEAD origin/main` = kosong (0 baris beda).
+
+
 ### [0.21.0] — 2026-12-17: Genesis Stage 2 — Arsitektur Holding DB-Driven
 
 Pelaksanaan penuh Stage 2 roadmap Genesis (sebelumnya ⏳): katalog unit
