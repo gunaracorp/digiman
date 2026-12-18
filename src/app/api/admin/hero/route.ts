@@ -67,7 +67,7 @@ export async function PUT(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const headline = cleanStr(body.heroHeadline, 160);
     const sub = cleanStr(body.heroSub, 600);
 

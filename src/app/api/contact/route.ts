@@ -28,7 +28,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as ContactPayload;
+    // JSON rusak (bot/curl mentah) TIDAK boleh jadi 500 — pola resmi repo:
+    // gagal parse → {} → validasi di bawah menghasilkan 400 yang rapi.
+    const body = (await req.json().catch(() => ({}))) as ContactPayload;
 
     // Honeypot — bot terdeteksi: balas sukses tanpa simpan
     if (typeof body.company === "string" && body.company.trim() !== "") {

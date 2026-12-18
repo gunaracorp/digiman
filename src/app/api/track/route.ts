@@ -1,30 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 
-/** Rate limit ringan: maks 30 track / menit per IP */
-const hits = new Map<string, { count: number; resetAt: number }>();
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const e = hits.get(ip);
-  if (!e || e.resetAt < now) {
-    hits.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  e.count += 1;
-  return e.count > 30;
-}
-function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "local"
-  );
-}
+// ── 0.23.1: limiter inline duplikat dihapus — kini memakai modul bersama
+// src/lib/rate-limit.ts (Stage 3) yang punya pembersihan bucket otomatis;
+// implementasi lama tanpa cleanup = kebocoran memori jangka panjang.
 
 /** Endpoint publik: pencatatan kunjungan halaman (pageview) tanpa cookie pihak ketiga */
 export async function POST(req: NextRequest) {
   try {
-    if (rateLimited(clientIp(req))) {
+    // Rate limit ringan: maks 30 track / menit per IP — melebihi itu dianggap
+    // bot: balas ok+skipped tanpa simpan (beacon analitik tak boleh gagal keras).
+    const { ok } = rateLimit(`track:${clientIpFrom(req)}`, 30);
+    if (!ok) {
       return NextResponse.json({ ok: true, skipped: true });
     }
 

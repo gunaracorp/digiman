@@ -11,7 +11,7 @@
 *by **Gugun Gunara** · **Muhammad Lutfi Azmi** (prabudanling) · didukung **Santri Angon***
 
 [![CI](https://github.com/gunaracorp/digiman/actions/workflows/ci.yml/badge.svg?branch=main&style=for-the-badge&label=CI)](https://github.com/gunaracorp/digiman/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/versi-0.23.0-f2c14e?style=for-the-badge)](./CHANGELOG.md)
+[![Versi](https://img.shields.io/badge/versi-0.23.1-f2c14e?style=for-the-badge)](./CHANGELOG.md)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-0d9488?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-10b981?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-f2c14e?style=for-the-badge&logo=tailwindcss&logoColor=black)](https://tailwindcss.com)
@@ -431,6 +431,7 @@ Rincian teknis tiap rilis: [CHANGELOG.md](./CHANGELOG.md) · riwayat sesi lengka
 | 27 | 🧬 **GENESIS STAGE 3 — OBSERVABILITY & PENGUASAAN ENDPOINT** — `/api/health` + halaman `/status` (auto-refresh 30 dtk), rate limit 4 endpoint publik (contact/proposals/chat/register), lubang keamanan `POST`/`DELETE /api/team` tanpa auth ditutup `requireWrite`, CSP Report-Only + `security.txt` RFC 9116 — versi **0.22.0** | ✅ |
 | 28 | 📚 **README & WORKLOG SUPER LENGKAP** — README direnovasi total: badge CI + versi, seksi **Genesis Holding**, **API & Observability & Keamanan** (endpoint + tabel rate limit + security berlapis), **Peta Rute** diperbarui ke App Router nyata, **Deployment dual-mode DB**, **Data Model 27 tabel**, **Roadmap Genesis**; worklog diberi **Peta Riwayat Super Lengkap** (indeks 56 entri + kronologi 4 era) — versi **0.22.1** | ✅ |
 | 29 | 🛡 **QUALITY GATE MUTLAK — STAGE 5 LANJUTAN** — debt #1 dilunasi: `ignoreBuildErrors: false` (kesalahan tipe kini menggagalkan build produksi), **Vitest 30/30** menjaga SEO 1.000+1.000 · rate limit · kalkulator penawaran · janji harga katalog; CI kini **Lint · Typecheck · Test · Build** — versi **0.23.0** | ✅ |
+| 30 | 🐞 **BUG SWEEP RUNTIME — FIX SEMUA BUG** — smoke test 21 endpoint API publik: `/api/contact` & `/api/chat` **500→400** untuk body bukan-JSON, `sessionId` chat di-cap 64 karakter, `/api/track` migrasi ke limiter bersama Stage 3 (bucket tanpa pembersihan = kebocoran memori), 14 rute admin seragam aman-parse; **+5 uji regresi (total 35)** — versi **0.23.1** | ✅ |
 
 ---
 

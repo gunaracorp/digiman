@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const username = cleanStr(body.username, 40).toLowerCase().replace(/[^a-z0-9._-]/g, "");
     const name = cleanStr(body.name, 80) || username;
     const password = typeof body.password === "string" ? body.password : "";

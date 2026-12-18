@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const name = cleanStr(body.name, 120) || "gambar";
     const mime = cleanStr(body.mime, 60);
     const dataUrl = typeof body.dataUrl === "string" ? body.dataUrl : "";

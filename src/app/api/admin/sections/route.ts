@@ -56,7 +56,7 @@ export async function PUT(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const list = Array.isArray(body.sections) ? body.sections : [];
     if (list.length === 0) {
       return NextResponse.json({ error: "Data section kosong." }, { status: 400 });

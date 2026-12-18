@@ -8,7 +8,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
   const { id } = await ctx.params;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const type = body.type === "HEAD" ? "HEAD" : "BRANCH";
     const label = cleanStr(body.label, 80);
     const address = cleanStr(body.address, 300);

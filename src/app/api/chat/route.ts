@@ -65,9 +65,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as ChatPayload;
+    // JSON rusak TIDAK boleh jadi 500 (pola resmi repo: gagal parse → {})
+    const body = (await req.json().catch(() => ({}))) as ChatPayload;
     const message = (body.message ?? "").trim();
-    const sessionId = (body.sessionId ?? "").trim() || "anon";
+    // Cap sessionId 64 karakter — input user langsung dipakai di query DB
+    // tanpa batas = vektor pembengkakan baris chatLog.
+    const sessionId = ((body.sessionId ?? "").trim() || "anon").slice(0, 64);
 
     if (!message) {
       return NextResponse.json({ error: "Pesan kosong." }, { status: 400 });

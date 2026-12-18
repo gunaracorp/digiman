@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const slug = cleanStr(body.slug, 100).toLowerCase();
     const title = cleanStr(body.title, 160);
     const excerpt = cleanStr(body.excerpt, MAX_EXCERPT);

@@ -7,6 +7,40 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.23.1] — 2026-12-18: Bug Sweep Runtime — Fix Semua Bug
+
+### Fixed
+
+- **`/api/contact` & `/api/chat`**: body bukan-JSON menghasilkan **500**
+  (parse error tertelan catch generik) — kini **400** rapi via idiom resmi
+  repo `req.json().catch(() => ({}))` lalu validasi normal. Ditemukan lewat
+  smoke test runtime 21 endpoint publik.
+- **`/api/chat` — `sessionId` tanpa batas**: input user langsung dipakai di
+  query + insert `chatLog` tanpa cap = vektor pembengkakan baris DB; kini
+  dipotong 64 karakter.
+- **`/api/track` — limiter inline duplikat**: Map sendiri TANPA pembersihan
+  bucket (kebocoran memori jangka panjang) + `clientIp` duplikat — Stage 3
+  sudah membuat modul bersama tapi track tak ikut dimigrasi; kini memakai
+  `src/lib/rate-limit.ts` (30/menit/IP, memori terjaga, perilaku beacon
+  lenien dipertahankan).
+- **14 rute admin + `/api/team`**: pola parse JSON telanjang yang sama
+  (500 bagi admin yang mengirim body rusak) — dirapikan seragam ke idiom
+  aman; `genesis-contact` terbukti sudah benar (try parse khusus → 400),
+  tidak diubah.
+
+### Added
+
+- **5 uji regresi baru** (`tests/api.malformed-json.test.ts`, total 35):
+  handler route dipanggil langsung dengan body rusak → wajib 400
+  (track tetap 200 — beacon analitik memang lenien by design).
+
+### Verified
+
+- Smoke test 21 endpoint publik: sitemap/robots/status/genesis/layanan 200;
+  405/401/404 rapi; **nol 500 tersisa** · Vitest **35/35 PASS** · ESLint 0 ·
+  `tsc --noEmit` 0 error · build produksi sukses (178 halaman statis).
+
+
 ### [0.23.0] — 2026-12-18: Quality Gate Mutlak (Genesis Stage 5 Lanjutan)
 
 ### Added

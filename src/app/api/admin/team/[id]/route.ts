@@ -9,7 +9,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     if (typeof body.direction === "string") {
       const members = await db.teamMember.findMany({ orderBy: [{ order: "asc" }, { createdAt: "asc" }] });
       const idx = members.findIndex((m) => m.id === id);

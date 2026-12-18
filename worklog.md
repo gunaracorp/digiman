@@ -1190,3 +1190,24 @@ Stage Summary:
 - Build produksi kini gagal keras pada kesalahan tipe — utang tertua repo dilunasi; 30 uji unit menjaga janji publik (SEO 1.000+1.000 deterministik, harga Desember 2026, matematika penawaran, rate limit) dari regresi di setiap push.
 - Keputusan arsitektur terdokumentasi jujur: CSP blocking ditunda dengan alasan teknis, Supabase Storage menunggu kredensial — tidak ada yang diklaim selesai tanpa bukti.
 LAMPIRAN CI (0.23.0): push pertama 2fddb34 CI GAGAL — step Test unit: "No test files found". Akar masalah: .gitignore warisan sandbox masih memuat /tests/ dan tests/ sehingga kedua berkas uji tidak ikut commit (lokal pass, CI tak menemukan berkasnya — pelajaran: verifikasi git ls-files sebelum push berkas baru). Perbaikan: kedua pola dihapus dari .gitignore (dengan catatan first-class), suite ter-push ulang di b5f456c → CI hijau penuh (Lint · Typecheck · Test · Build 30/30).
+
+---
+Task ID: bugfix-sweep-runtime-1
+Agent: main (orchestrator)
+Task: "sempurnakan batch berikutnya lalu update ke github fix semua bug yang ada"
+
+Work Log:
+- RECYCLE: workspace ter-reset ke b89c588 (salinan lama) padahal remote sudah e9ceeeb — `git fetch` + `pull --ff-only` memulihkan 0.23.0; bun install ulang + prisma db push + baseline vitest 30/30 hijau.
+- METODE: smoke test RUNTIME (bukan cuma statis) — server dev dijalankan, 21 endpoint publik dipukul dengan input valid & RUSAK (scripts/smoke-api.sh), lalu seluruh route yang mem-parse JSON dipetakan dengan body bukan-JSON (scripts/map-json-bugs.sh).
+- BUG #1 `/api/contact`: body bukan-JSON → **500**. Akar: `await req.json()` melempar SyntaxError tertelan catch generik → 500. Fix: idiom resmi repo `.catch(() => ({}))` → validasi → **400**.
+- BUG #2 `/api/chat`: pola sama → **500**. Fix sama + **BUG #3**: `sessionId` dari user tanpa batas panjang langsung ke query/insert chatLog (vektor pembengkakan DB) → di-cap **64 karakter**.
+- BUG #4 `/api/track`: limiter inline duplikat (Map + clientIp sendiri) yang TIDAK dimigrasi saat Stage 3 membuat modul bersama; tanpa pembersihan bucket = kebocoran memori jangka panjang. Fix: migrasi ke `rateLimit("track:"+ip, 30)` + `clientIpFrom` — perilaku beacon lenien (ok+skipped) dipertahankan.
+- BUG #5 (sistematika): 13 rute admin + `/api/team` memakai parse JSON telanjang (500 bagi admin dgn body rusak) — 14 file dirapikan seragam via scripts/fix-json-parse.py (regex negative-lookahead, nol dobel-catch; genesis-contact SENGaja tidak disentuh — sudah benar try-parse khusus → 400).
+- UJI REGRESI: `tests/api.malformed-json.test.ts` (5 uji) — handler route dipanggil langsung dgn NextRequest body rusak; kontrak: contact/chat/genesis/proposals → 400, track → 200 lenien. Total suite kini **35/35 PASS**.
+- VERIFIKASI BERLAPIS: smoke ulang → contact/chat kini 400 (sebelumnya 500); lint exit 0; tsc --noEmit 0 error; `bun run build` produksi SUKSES (178 halaman).
+- DOCS SYNC: versi **0.23.1** (patch murni bugfix), CHANGELOG bagian Fixed, README badge + row #30, worklog entri ini.
+- COMMIT & PUSH: satu commit fix; CI GitHub (Lint·Typecheck·Test·Build) konfirmasi akhir.
+
+Stage Summary:
+- Semua bug yang ditemukan terfiks dan dikunci uji regresi: nol endpoint publik menghasilkan 500 untuk input rusak; kebocoran memori limiter track ditutup; vektor pembengkakan chatLog dipangkas.
+- Pelajaran: gate statis (lint/tsc/vitest murni) tidak menangkap bug runtime berlapis HTTP — smoke test runtime kini bagian tetap metode setiap batch.

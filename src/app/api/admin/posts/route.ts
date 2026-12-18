@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const title = cleanStr(body.title, 150);
     if (!title) {
       return NextResponse.json({ error: "Judul artikel wajib diisi." }, { status: 400 });

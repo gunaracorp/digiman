@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     if (body.confirm !== "PULIHKAN") {
       return NextResponse.json(
         { error: 'Konfirmasi salah. Ketik "PULIHKAN" untuk melanjutkan.' },

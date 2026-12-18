@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (session instanceof NextResponse) return session;
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const name = cleanStr(body.name, 80);
     const role = cleanStr(body.role, 80);
     const division = cleanStr(body.division, 80) || null;

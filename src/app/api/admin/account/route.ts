@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Tidak terautentikasi." }, { status: 401 });
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
     const newUsername = cleanStr(body.newUsername, 40).toLowerCase();
     const newName = cleanStr(body.newName, 80);
