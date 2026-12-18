@@ -66,8 +66,9 @@ server.log
 /download/
 /mini-services/
 # kerangka sandbox (demo websocket & shell runtime) — bukan bagian aplikasi
+# CATATAN 0.23.0: /tests/ TIDAK lagi diabaikan — test suite Vitest kini
+# bagian first-class dari gerbang mutlak CI (Lint · Typecheck · Test · Build).
 /examples/
-/tests/
 
 # Local runtime and database
 .zscripts/
@@ -88,4 +89,3 @@ db/mode.json
 
 # Local scaffolding
 examples/
-tests/
