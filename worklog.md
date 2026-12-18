@@ -1211,3 +1211,4 @@ Work Log:
 Stage Summary:
 - Semua bug yang ditemukan terfiks dan dikunci uji regresi: nol endpoint publik menghasilkan 500 untuk input rusak; kebocoran memori limiter track ditutup; vektor pembengkakan chatLog dipangkas.
 - Pelajaran: gate statis (lint/tsc/vitest murni) tidak menangkap bug runtime berlapis HTTP — smoke test runtime kini bagian tetap metode setiap batch.
+LAMPIRAN CI (0.23.1): push pertama 3fb557b CI GAGAL — uji /api/track ternyata TIDAK hermetik: body rusak → {} → path "/" → db.pageView.create() nyata; lokal lolos karena .env + berkas SQLite ada, CI tidak ("no such table: PageView"). Perbaikan: layer DB di-mock via vi.mock("@/lib/db") dalam tests/api.malformed-json.test.ts — uji kini murni unit; verifikasi ulang dengan .env DIPINDAH sementara (replikasi kondisi CI persis) → 35/35 hijau. Pelajaran: "uji tidak menyentuh DB" harus dibuktikan, bukan diasumsikan — coba jalankan tanpa env lokal sebelum push.
