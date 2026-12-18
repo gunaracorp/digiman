@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { logActivity, requireWrite } from "@/lib/admin-guard";
 
 // Batas ukuran foto base64 (~1.5 MB setelah kompresi klien)
 const MAX_PHOTO_LEN = 2_100_000;
@@ -33,6 +34,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // SEC Stage 3: POST/DELETE sebelumnya TANPA AUTENTIKASI (endpoint warisan
+  // yang tidak dipanggil UI mana pun — panel admin memakai /api/admin/team).
+  // Siapa pun bisa membuat/mengubah/menghapus anggota tim yang tampil publik.
+  // Kini dijaga requireWrite("team") — GET tetap publik untuk situs.
+  const session = await requireWrite(req, "team");
+  if (session instanceof NextResponse) return session;
+
   try {
     const body = await req.json();
     const name = clean(body.name, 80);
@@ -69,12 +77,16 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const session = await requireWrite(req, "team");
+  if (session instanceof NextResponse) return session;
+
   try {
     const id = req.nextUrl.searchParams.get("id");
     if (!id) {
       return NextResponse.json({ error: "Parameter id wajib." }, { status: 400 });
     }
     await db.teamMember.delete({ where: { id } });
+    await logActivity(session.username, "DELETE", `Menghapus anggota tim id=${id}`);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("DELETE /api/team error:", e);

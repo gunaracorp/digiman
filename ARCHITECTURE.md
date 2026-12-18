@@ -1,7 +1,7 @@
 # 🏛 ARCHITECTURE — DIGIMAN.ID Digital Holding Platform
 
 > Dokumen arsitektur induk (Genesis Doctrine). Diperbarui setiap keputusan berdampak besar.
-> Status: **Genesis Stage 1 & 2 selesai** — roadmap Stage 3+ ada di §10.
+> Status: **Genesis Stage 1–3 selesai** (Stage 4–5 sebagian — lihat §10).
 
 ---
 
@@ -166,11 +166,11 @@ digiman.id/
 |---|---|
 | Secrets | `.env` di-gitignore, `.env.example` tersedia, tanpa secret di source ✅ |
 | Security headers | `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (next.config.ts) ✅ |
-| Framing | `X-Frame-Options` **sengaja tidak dipasang** — panel preview platform memuat situs via iframe lintas-domain; pengerasan di produksi memakai CSP `frame-ancestors` dengan origin yang diketahui ⏳ Stage 4 |
+| Framing | `X-Frame-Options` **sengaja tidak dipasang** — panel preview platform memuat situs via iframe lintas-domain; pengerasan di produksi memakai CSP `frame-ancestors` dengan origin yang diketahui — CSP Report-Only kini aktif (lihat baris CSP) ⏳ blocking menyusul |
 | Input validation | Form kontak: validasi manual + honeypot; API chat/contact sanitasi ✅ |
 | Admin auth | Password cookie `gunara_admin` (default dari DB, wajib diganti saat go-live) ✅ |
-| Rate limiting | ⏳ Stage 3 (middleware) |
-| CSP ketat + audit log | ⏳ Stage 4 |
+| Rate limiting | Per-route in-process (`rateLimit`): genesis-contact 5/menit, contact 5, proposals 3, chat 10, client-register 3, login 8/5 menit; track punya guardnya sendiri ✅ Stage 3 |
+| CSP + audit log | CSP **Report-Only** terpasang (naik ke blocking setelah pelanggaran bersih di produksi); audit log `logActivity` mengiringi aksi admin ✅ Stage 4 |
 
 **Pelaporan kerentanan**: lihat [SECURITY.md](./SECURITY.md).
 
@@ -198,9 +198,9 @@ DATABASE_URL (SQLite file / Postgres) + env dari .env.example
 |---|---|---|
 | **1** | Tata kelola repo (CI, PR/issue template, LICENSE, SECURITY/CONTRIBUTING/CHANGELOG/ARCHITECTURE), security headers, **section Arsitektur Holding** di landing | ✅ |
 | **2** | Data model holding: `BusinessUnit` + `Insight` (docs/DATA-MODEL.md) + Admin CRUD (`/admin/bisnis`, `/admin/insight`) + `/genesis` DB-driven dengan fallback statis | ✅ |
-| **3** | Angkat hash-router → App Router nyata (about/businesses/insights/careers), rate limiting | ⏳ |
-| **4** | Autentikasi Portal Klien (NextAuth), CSP ketat, audit log | ⏳ |
-| **5** | PostgreSQL + Supabase Storage, observability, i18n lanjutan | ⏳ |
+| **3** | Angkat hash-router → App Router nyata (about/businesses/insights/careers), rate limiting | ✅ (App Router sejak migrasi; rate limit 6 endpoint publik — 0.22.0) |
+| **4** | Autentikasi Portal Klien (NextAuth), CSP ketat, audit log | ✅ (portal klien & audit log hidup; CSP blocking menyusul setelah Report-Only bersih) |
+| **5** | PostgreSQL + Supabase Storage, observability, i18n lanjutan | 🌱 sebagian (Postgres ✅ dual-mode f28c1a0; observability ✅ `/api/health`+`/status` — 0.22.0; Supabase Storage & i18n lanjutan ⏳) |
 
 ---
 
@@ -208,5 +208,5 @@ DATABASE_URL (SQLite file / Postgres) + env dari .env.example
 
 1. `typescript.ignoreBuildErrors: true` di next.config — teknis-debt warisan;
    CI menjalankan `tsc --noEmit` terpisah sebagai pagar mutu.
-2. Hash-router = konsekuensi lingkungan pengembangan; Stage 3 mengangkatnya.
-3. SQLite single-writer — memadai untuk traffic awal; Stage 5 migrasi Postgres.
+2. ~~Hash-router~~ — LUNAS: App Router nyata sejak migrasi; situs memakai rute kanonik + redirects 301.
+3. SQLite single-writer — dual-mode adapter (f28c1a0) sudah mendukung Postgres produksi; file-mode tetap untuk jalur tanpa env. Skala multi-instans nanti memakai Postgres penuh + rate limiter bersama (Redis/Upstash).

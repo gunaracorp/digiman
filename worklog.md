@@ -1046,3 +1046,23 @@ Work Log:
 
 Stage Summary:
 - Repo kini terverifikasi murni satu branch (main) di dua sisi (lokal & GitHub), lokal identik dengan remote, tanpa commit tertinggal di jalur manapun.
+
+---
+Task ID: genesis-stage3-reliability-1
+Agent: main (orchestrator)
+Task: "ghp_… lanjutkan phase selanjutnya dan update lagi ke github"
+
+Work Log:
+- AUDIT PHASE: roadmap §10 — Stage 1-2 ✅; Stage 3 faktis App Router selesai tapi "rate limiting" baru menutup 2 endpoint; Stage 4 portal klien/audit log ✅ tapi CSP tertunda ("naikkan bertahap"); Stage 5 Postgres ✅ tapi observability NOL. Keputusan: eksekusi Genesis Stage 3 — Observability & Pengerasan Endpoint (v0.22.0).
+- AUDIT ENDPOINT PUBLIK (50 route): 6 method tulis/mahal publik TANPA rate limit — /api/contact (ada honeypot, tanpa limit), POST /api/proposals, POST /api/chat (tiap pesan panggil LLM = biaya nyata), POST /api/client-auth/register, POST/DELETE /api/team. Login admin & klien ternyata sudah punya guard sendiri (8/5 menit per ip+identitas) — tidak diubah.
+- KEAMANAN SERIUS DITEMUKAN: POST/DELETE /api/team TANPA AUTENTIKASI (endpoint warisan, TIDAK dipanggil komponen UI mana pun — panel admin memakai /api/admin/team) → siapa pun bisa ubah anggota tim publik. FIX: requireWrite(req, "team") di kedua method + logActivity DELETE; GET tetap publik untuk situs. E2E: tanpa sesi = 401 di POST & DELETE.
+- RATE LIMIT BARU (pola genesis-contact + 429 Retry-After): /api/contact 5/menit/IP, /api/proposals 3/menit/IP, /api/chat 10/menit/IP, /api/client-auth/register 3/menit/IP. Helper clientIpFrom() di lib/rate-limit.ts menyatukan ekstraksi IP inline yang sebelumnya berbeda-beda (x-forwarded-for → x-real-ip → fallback).
+- OBSERVABILITY: /api/health baru (200 db:"ok" / 503 db:"down" + versi pkg + uptime + timestamp, no-store, SELECT 1 via dual-mode adapter) + halaman /status publik noindex (client fetch tiap 30 detik → statis penuh saat build, tetap tampil saat DB turun; status-panel pakai pola promise-chain os-explorer agar lolos react-hooks/set-state-in-effect).
+- CSP: Content-Security-Policy-Report-Only terpasang di next.config (default-src self, object-src none, frame-ancestors * untuk panel preview, inline utk bootstrap Next + JSON-LD) — nol risiko memblokir; naik ke blocking setelah pelanggaran bersih di produksi. security.txt RFC 9116 (Contact halo@digiman.id — email resmi konten, Expires 2027-06-30, id/en).
+- E2E LOKAL: lint 0 (1 temuan set-state-in-effect di status-panel diperbaiki via promise chain), tsc 0 error, build sukses (ƒ /api/health, ○ /status); health 200 db ok; /status 200; contact 5×200 lalu ke-6 = 429; team tanpa auth 401×2; header CSP Report-Only hadir; security.txt 200. 5 pesan uji rate-limit dihapus dari DB lokal via scripts/cleanup-test-messages.ts (terverifikasi count=5) supaya tak terbawa db:backup.
+- DOCS: CHANGELOG 0.22.0 (Added/Fixed/Verified), README row #27, ARCHITECTURE header "Stage 1–3 selesai", §8 tabel rate-limiting/CSP/framing diperbarui, §10 roadmap Stage 3 ✅ / Stage 4 ✅ / Stage 5 🌱 sebagian, §11 debts hash-router LUNAS + SQLite revisi dual-mode, SECURITY.md +4 bullet keamanan, package.json 0.21.1 → 0.22.0.
+- KEAMANAN PROSES: token GitHub tidak masuk file/git; grep ghp_ pada perubahan = 0 hit; .env tetap untracked.
+
+Stage Summary:
+- Genesis Stage 3 tuntas: kesehatan sistem kini terpantau (endpoint + halaman publik), seluruh endpoint tulis publik terlindungi rate limit, satu lubang keamanan endpoint warisan ditutup, CSP masuk jalur bertahap yang terukur.
+- Roadmap §10 kini jujur: Stage 3 ✅, Stage 4 ✅ (CSP blocking menyusul), Stage 5 🌱 (sisa Supabase Storage & i18n lanjutan).

@@ -11,6 +11,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 import {
   ADDONS,
   buildLineItems,
@@ -75,6 +76,19 @@ function normalizeAddonIds(input: unknown): string[] {
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit 3/menit/IP — fitur publik (Proposal Studio), tapi membuat
+    // proposal menulis DB + generate kode; flood serial harus tak mungkin.
+    const { ok, retryAfter } = rateLimit(`proposals:${clientIpFrom(req)}`, 3);
+    if (!ok) {
+      return NextResponse.json(
+        { ok: false, error: "Terlalu banyak penawaran dibuat. Coba lagi dalam sekejap." },
+        {
+          status: 429,
+          headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined,
+        }
+      );
+    }
+
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body || typeof body !== "object") return bad("Body JSON tidak valid.");
 

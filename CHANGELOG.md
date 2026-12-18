@@ -7,6 +7,55 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.22.0] — 2026-12-18: Genesis Stage 3 — Observability & Pengerasan Endpoint
+
+Fase ketiga roadmap Genesis (ARCHITECTURE.md §10): pemantauan kesehatan yang
+belum ada sama sekali, penutupan lubang keamanan endpoint warisan, dan
+melunasan utang "rate limiting" & "CSP naikkan bertahap" yang tertunda
+sejak Stage 1.
+
+### Added
+
+- **`/api/health`** — endpoint observability untuk uptime monitor: 200 +
+  `db:"ok"` saat database terjangkau, 503 + `db:"down"` saat tidak; membawa
+  versi aplikasi, uptime proses, dan timestamp (Cache-Control: no-store).
+- **Halaman `/status`** — panel status publik (noindex) yang mengambil
+  `/api/health` dari browser tiap 30 detik: statis penuh saat build, tetap
+  tampil walau DB turun, menampilkan status database/versi/uptime/HTTP.
+- **Rate limiting endpoint publik** (pola `rateLimit` + `Retry-After` 429):
+  `/api/contact` 5/menit/IP, `/api/proposals` 3/menit/IP (Proposal Studio),
+  `/api/chat` 10/menit/IP (tiap pesan memanggil LLM — biaya nyata),
+  `/api/client-auth/register` 3/menit/IP (anti farm akun). Helper
+  `clientIpFrom()` di `src/lib/rate-limit.ts` menyatukan ekstraksi IP yang
+  sebelumnya inline berbeda-beda di tiap route.
+- **CSP `Content-Security-Policy-Report-Only`** — langkah pertama "naikkan
+  bertahap" sesuai catatan next.config: memetakan direktif lengkap
+  (default-src self, object-src none, frame-ancestors * untuk panel preview,
+  script/style inline untuk bootstrap Next + JSON-LD) tanpa memblokir apa
+  pun; naik ke blocking setelah pelanggaran bersih di produksi.
+- **`security.txt` (RFC 9116)** — `public/.well-known/security.txt`:
+  Contact halo@digiman.id, Preferred-Languages id/en, Canonical, Expires.
+
+### Fixed
+
+- **SECURITY: `POST`/`DELETE /api/team` tanpa autentikasi** — endpoint
+  warisan yang tidak dipanggil komponen UI mana pun (panel admin memakai
+  `/api/admin/team`) memungkinkan siapa pun membuat/mengubah/menghapus
+  anggota tim yang tampil publik. Kini dijaga `requireWrite(req, "team")`
+  + logActivity hapus; `GET` tetap publik untuk situs. E2E: tanpa sesi
+  = 401 di kedua method.
+
+### Verified
+
+- ESLint 0 temuan (pola promise-chain untuk fetch-on-mount mengikuti
+  os-explorer), `tsc --noEmit` 0 error, build produksi sukses
+  (`ƒ /api/health`, `○ /status`).
+- E2E lokal: `/api/health` 200 `db:"ok"`; `/status` 200; POST `/api/contact`
+  5×200 lalu ke-6 = **429**; POST/DELETE `/api/team` tanpa auth = **401**;
+  header `Content-Security-Policy-Report-Only` hadir di beranda;
+  `/security.txt` 200. Pesan uji rate-limit dibersihkan dari DB lokal.
+
+
 ### [0.21.1] — 2026-12-17: Housekeeping Repo — Satu Branch Utuh
 
 Pemeliharaan ringan arsitektur repo: finalisasi kondisi **hanya `main`**

@@ -38,3 +38,16 @@ export function rateLimit(
   bucket.count += 1;
   return { ok: true };
 }
+
+/**
+ * Ekstrak IP klien dari header proxy standar (pola konsisten semua route
+ * publik — menggantikan implementasi inline yang sebelumnya berbeda-beda).
+ * Menerima Request maupun NextRequest (keduanya punya `headers`).
+ */
+export function clientIpFrom(req: { headers: Headers }): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}

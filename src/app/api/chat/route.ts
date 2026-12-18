@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "z-ai-web-dev-sdk";
 import { db } from "@/lib/db";
+import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 import {
   DEFAULT_SERVICES,
   PAKET_TIERS,
@@ -51,6 +52,19 @@ PANDUAN PENUTUPAN:
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit 10/menit/IP — setiap pesan memanggil LLM (biaya nyata per
+    // token); limit longgar untuk pengguna wajar, ketat untuk flood.
+    const { ok, retryAfter } = rateLimit(`chat:${clientIpFrom(req)}`, 10);
+    if (!ok) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pesan. Silakan beristirahat sejenak." },
+        {
+          status: 429,
+          headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined,
+        }
+      );
+    }
+
     const body = (await req.json()) as ChatPayload;
     const message = (body.message ?? "").trim();
     const sessionId = (body.sessionId ?? "").trim() || "anon";

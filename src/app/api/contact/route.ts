@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 
 interface ContactPayload {
   nama?: string;
@@ -14,6 +15,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit 5/menit/IP (satu jendela dengan /api/genesis-contact) —
+    // honeypot menyaring bot, rate limit menyaring flood serial.
+    const { ok, retryAfter } = rateLimit(`contact:${clientIpFrom(req)}`);
+    if (!ok) {
+      return NextResponse.json(
+        { ok: false, error: "Terlalu banyak permintaan. Silakan coba lagi dalam sekejap." },
+        {
+          status: 429,
+          headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined,
+        }
+      );
+    }
+
     const body = (await req.json()) as ContactPayload;
 
     // Honeypot — bot terdeteksi: balas sukses tanpa simpan

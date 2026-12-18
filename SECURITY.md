@@ -34,6 +34,13 @@ Di luar lingkup: spam, social engineering, DoS volume, penyalahgunaan layanan pi
   memakai CSP `frame-ancestors` dengan daftar origin yang diketahui.
 - Panel admin: kredensial bukan hard-code (tersimpan di database, wajib diganti saat go-live).
 - Validasi input formulir + honeypot anti-bot.
+- Rate limiting per-route (`src/lib/rate-limit.ts`): form kontak & genesis-contact
+  5/menit/IP, Proposal Studio 3/menit/IP, chat AI 10/menit/IP, pendaftaran portal
+  klien 3/menit/IP, login admin/klien 8 percobaan/5 menit per ip+identitas.
+- `Content-Security-Policy-Report-Only` aktif (langkah bertahap menuju CSP blocking);
+  `security.txt` RFC 9116 tersedia di `/.well-known/security.txt`.
+- Endpoint tulis warisan `/api/team` (POST/DELETE) kini wajib sesi admin
+  (`requireWrite`) — sebelumnya tanpa autentikasi.
 - Dependabot aktif untuk pemantauan dependensi.
 
 ## Ketentuan disclosure

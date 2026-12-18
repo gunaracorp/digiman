@@ -10,8 +10,12 @@ import type { NextConfig } from "next";
  * nanti di produksi via CSP `frame-ancestors` dengan daftar origin
  * yang diketahui (lihat ARCHITECTURE.md §8).
  *
- * CSP penuh juga belum dipasang karena next/og + JSON-LD inline —
- * naikkan bertahap saat deployment produksi terverifikasi.
+ * CSP: langkah pertama "naikkan bertahap" kini terpasang —
+ * `Content-Security-Policy-Report-Only` (Genesis Stage 3). Mode Report-Only
+ * TIDAK memblokir apa pun; browser hanya mencatat pelanggaran di console.
+ * Ini memetakan direktif yang benar tanpa risiko merusak next/og + JSON-LD
+ * inline. Naik ke CSP blocking (tanpa Report-Only) setelah pelanggaran
+ * bersih di produksi terverifikasi.
  */
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -24,6 +28,30 @@ const SECURITY_HEADERS = [
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
+  },
+  // CSP Report-Only — langkah bertahap menuju CSP blocking:
+  // script-src butuh 'unsafe-inline'/'unsafe-eval' (bootstrap Next + dev),
+  // style-src 'unsafe-inline' (Tailwind runtime + JSON-LD), frame-ancestors *
+  // mempertahankan panel preview platform (pengganti X-Frame-Options).
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors *",
+      "form-action 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' https: data: blob:",
+      "font-src 'self' data:",
+      "connect-src 'self' https: wss:",
+      "worker-src 'self' blob:",
+      "frame-src https:",
+      "manifest-src 'self'",
+      "upgrade-insecure-requests",
+    ].join("; "),
   },
 ];
 

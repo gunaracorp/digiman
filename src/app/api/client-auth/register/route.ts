@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword, signClientSession, clientSessionCookieOptions, CLIENT_SESSION_COOKIE } from "@/lib/auth";
+import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,6 +12,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit 3/menit/IP — pendaftaran akun membuat baris DB + hash password;
+    // limit ketat mencegah farm akun spam tanpa mengganggu pendaftar sungguhan.
+    const { ok, retryAfter } = rateLimit(`client-register:${clientIpFrom(req)}`, 3);
+    if (!ok) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pendaftaran. Coba lagi dalam sekejap." },
+        {
+          status: 429,
+          headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined,
+        }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
