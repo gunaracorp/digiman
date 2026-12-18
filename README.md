@@ -11,7 +11,7 @@
 *by **Gugun Gunara** · **Muhammad Lutfi Azmi** (prabudanling) · didukung **Santri Angon***
 
 [![CI](https://github.com/gunaracorp/digiman/actions/workflows/ci.yml/badge.svg?branch=main&style=for-the-badge&label=CI)](https://github.com/gunaracorp/digiman/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/versi-0.22.1-f2c14e?style=for-the-badge)](./CHANGELOG.md)
+[![Versi](https://img.shields.io/badge/versi-0.23.0-f2c14e?style=for-the-badge)](./CHANGELOG.md)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-0d9488?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-10b981?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-f2c14e?style=for-the-badge&logo=tailwindcss&logoColor=black)](https://tailwindcss.com)
@@ -394,7 +394,7 @@ Detail lengkap di [ARCHITECTURE.md §10](./ARCHITECTURE.md). Status saat ini:
 | **2** | Data model holding (`BusinessUnit` + `Insight`) + Admin CRUD + `/genesis` DB-driven dengan fallback statis | ✅ |
 | **3** | App Router nyata + rate limiting seluruh endpoint tulis publik | ✅ |
 | **4** | Portal Klien (sesi mandiri) + audit log + CSP (Report-Only → blocking menyusul) | ✅ |
-| **5** | PostgreSQL (✅ dual-mode), observability (✅ `/api/health` + `/status`), Supabase Storage ⏳, i18n lanjutan ⏳ | 🌱 |
+| **5** | PostgreSQL (✅ dual-mode), observability (✅ `/api/health` + `/status`), **quality gate mutlak** (✅ Vitest 30 uji + `ignoreBuildErrors:false` — 0.23.0), Supabase Storage ⏳, i18n lanjutan ⏳ | 🌱 |
 
 ## 📜 Riwayat Update (Changelog)
 
@@ -430,12 +430,14 @@ Rincian teknis tiap rilis: [CHANGELOG.md](./CHANGELOG.md) · riwayat sesi lengka
 | 26 | 🧬 **HOUSEKEEPING SATU BRANCH** — verifikasi ulang & finalisasi kondisi **hanya `main`**: ref basi lokal di-prune, API GitHub = `["main"]` saja, lokal ≡ remote di `4d3cd0c`, tanpa commit tertinggal — versi disinkronkan ke **0.21.1** | ✅ |
 | 27 | 🧬 **GENESIS STAGE 3 — OBSERVABILITY & PENGUASAAN ENDPOINT** — `/api/health` + halaman `/status` (auto-refresh 30 dtk), rate limit 4 endpoint publik (contact/proposals/chat/register), lubang keamanan `POST`/`DELETE /api/team` tanpa auth ditutup `requireWrite`, CSP Report-Only + `security.txt` RFC 9116 — versi **0.22.0** | ✅ |
 | 28 | 📚 **README & WORKLOG SUPER LENGKAP** — README direnovasi total: badge CI + versi, seksi **Genesis Holding**, **API & Observability & Keamanan** (endpoint + tabel rate limit + security berlapis), **Peta Rute** diperbarui ke App Router nyata, **Deployment dual-mode DB**, **Data Model 27 tabel**, **Roadmap Genesis**; worklog diberi **Peta Riwayat Super Lengkap** (indeks 56 entri + kronologi 4 era) — versi **0.22.1** | ✅ |
+| 29 | 🛡 **QUALITY GATE MUTLAK — STAGE 5 LANJUTAN** — debt #1 dilunasi: `ignoreBuildErrors: false` (kesalahan tipe kini menggagalkan build produksi), **Vitest 30/30** menjaga SEO 1.000+1.000 · rate limit · kalkulator penawaran · janji harga katalog; CI kini **Lint · Typecheck · Test · Build** — versi **0.23.0** | ✅ |
 
 ---
 
 ## ✅ Jaminan Kualitas
 
 - 🧪 TypeScript `strict` — `tsc --noEmit` bersih pada seluruh `src/`
+- 🧬 **Vitest 30/30 PASS** — unit test gerbang mutlak menjaga korpus SEO (determinisme, 1.000+1.000), rate limiter, kalkulator penawaran & janji harga katalog
 - 🧹 ESLint exit 0 — aturan React modern (`react-hooks/set-state-in-effect` dkk.) aktif
 - 🤖 **CI GitHub Actions** — lint·typecheck·build wajib hijau di setiap push ke `main`
 - 🖥️ Terverifikasi end-to-end dengan browser automation: **32/32 PASS** (Desember 2026) — render, interaksi, PDF, JSON-LD, responsivitas mobile/desktop, gerbang portal klien & admin

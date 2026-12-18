@@ -123,8 +123,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // ── QUALITY GATE MUTLAK (Genesis Stage 5 Lanjutan, 0.23.0) ──
+  // Debt #1 ARCHITECTURE.md §11 dilunasi: kesalahan tipe kini MENGGAGALKAN
+  // build (bukan lagi hanya pagar tsc --noEmit di CI). Seluruh src/ sudah
+  // bersih `tsc --noEmit` 0 error sejak sempurnakan-push-1.
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   reactStrictMode: false,
 };

@@ -1167,3 +1167,25 @@ Work Log:
 Stage Summary:
 - README kini dokumentasi lengkap yang JUJUR terhadap kondisi terkini (App Router, observability, keamanan berlapis, dual-mode DB, roadmap) — bukan lagi brosur yang meninggalkan sebagian kemampuan aplikasi.
 - Worklog kini punya peta navigasi seluruh sejarah (57 entri, 4 era) — fondasi pengetahuan yang tetap terpelihara karena indeksnya dibangun ulang programatik, bukan diketik manual.
+
+---
+Task ID: genesis-stage5-quality-gate-1
+Agent: main (orchestrator)
+Task: "lanjutkan phase berikutnya dan push lagi ke github ghp_… "
+
+Work Log:
+- RECYCLE CHECK: repo tersisa di b89c588; SELURUH file berstatus "modified" ternyata hanya bit mode (644→755) efek recycle sandbox — `git config core.filemode false` → tree bersih, nol perubahan isi, tidak ada yang perlu di-revert.
+- PEMILIHAN PHASE (dari ARCHITECTURE §10–§11): debt #1 `ignoreBuildErrors: true` masih terbuka; CSP blocking sengaja DITUNDA (butuh nonce per-request → memaksa halaman statis jadi dinamis = regresi performa/SEO; keputusan terdokumentasi); Supabase Storage menunggu kredensial eksternal pemilik. Dipilih: **GENESIS STAGE 5 LANJUTAN — QUALITY GATE MUTLAK (0.23.0)**.
+- DEBT #1 LUNAS: `next.config.ts` `ignoreBuildErrors: true → false` — kesalahan tipe kini MENGGAGALKAN build produksi; tidak ada lagi jalur lolos dari typecheck.
+- TEST SUITE VITEST (baru): `vitest.config.mts` (alias @→src, ESM path via import.meta.url) + 2 berkas uji = **30 uji unit murni** tanpa DB/network:
+  * `tests/lib.seo-keywords-rate-limit.test.ts` (12): korpus tepat 1.000+1.000, nol duplikat, entitas brand di posisi 0, **DETERMINISTIK** (vi.resetModules + import ulang → snapshot identik), potongan prioritas topKeywords/topHashtags, DIRECTORY_PAIRS ≤96; rate limit: 5 izin → ke-6 blokir dengan retryAfter 1–60, reset jendela setelah 60.001 ms, register 3/menit tepat di percobaan ke-4, isolasi kunci, retryAfter Math.ceil (window 1,5 dtk → 2), clientIpFrom 4 kasus header (XFF depan, x-real-ip, unknown, spasi).
+  * `tests/lib.proposal-calc-catalog.test.ts` (18): PGA-72 = 72 jt − 5% = **68,4 jt**; PGA-165 + workshop + website = **153,2 jt**; kode paket tak dikenal → Rakitan Kustom; kustom 10 dok → "2 minggu", 13 dok → "2–3 minggu" (ceil 8/6 per dok); tierBreakdown urut P0→P3 + "Tanpa Tier" untuk kode asing; **buildLineItems Σ amount ≡ total** (API & wizard tak mungkin beda angka); diskon hanya 5 paket PGA; PNW-YYYYMMDD-XXX 50× + tanggal dipin WIB; valid 30 hari; fmtDateID string ≡ Date (anti-hydration); fmtRp/fmtJt gaya dokumen; katalog: ≥160 layanan slug unik, **janji harga Desember 2026** (pendirian-pt "Mulai Rp 7 jt" · pendirian-cv "Mulai Rp 4 jt" · perubahan-akta "Mulai Rp 5 jt"), setiap kategori terdaftar di CATEGORY_LABELS, features ≥3, featured ≥2.
+- FIX SELAMA MENULIS UJI: `require()` di modul ESM diganti import statis (vitest node); assertion `addonsTotal` dibuang (field tidak ada di tipe ProposalCalc — akan kena tsc strict); assertion fmtRp diperegok NBSP Intl (toMatch ^Rp\s?…).
+- GERBANG MUTLAK TERPASANG: package.json script `"test": "vitest run"`; CI `ci.yml` job kini **"Lint · Typecheck · Test · Build"** — test unit wajib hijau SEBELUM build produksi; versi disinkronkan **0.22.1 → 0.23.0** (minor: gerbang mutlak + suite baru).
+- VERIFIKASI LOKAL BERLAPIS: `bunx vitest run` **30/30 PASS** (0,5 dtk) · `bun run lint` exit 0 · `bunx tsc --noEmit` **0 error** · `bun run build` produksi **SUKSES** dengan ignoreBuildErrors:false (335+ halaman statis ter-render utuh, middleware & route API sehat).
+- DOCS SYNC: README (badge versi 0.23.0, row riwayat #29, Jaminan Kualitas + Vitest, Roadmap Stage 5), ARCHITECTURE §11 debt #1 dicoret LUNAS + §10 Stage 5, CHANGELOG 0.23.0 lengkap.
+- COMMIT & PUSH: docs+code terpisah dari recycle noise (filemode difilter); CI GitHub menjadi pengonfirmasi akhir gerbang ganda.
+
+Stage Summary:
+- Build produksi kini gagal keras pada kesalahan tipe — utang tertua repo dilunasi; 30 uji unit menjaga janji publik (SEO 1.000+1.000 deterministik, harga Desember 2026, matematika penawaran, rate limit) dari regresi di setiap push.
+- Keputusan arsitektur terdokumentasi jujur: CSP blocking ditunda dengan alasan teknis, Supabase Storage menunggu kredensial — tidak ada yang diklaim selesai tanpa bukti.

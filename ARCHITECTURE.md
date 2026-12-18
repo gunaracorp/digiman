@@ -200,13 +200,14 @@ DATABASE_URL (SQLite file / Postgres) + env dari .env.example
 | **2** | Data model holding: `BusinessUnit` + `Insight` (docs/DATA-MODEL.md) + Admin CRUD (`/admin/bisnis`, `/admin/insight`) + `/genesis` DB-driven dengan fallback statis | ✅ |
 | **3** | Angkat hash-router → App Router nyata (about/businesses/insights/careers), rate limiting | ✅ (App Router sejak migrasi; rate limit 6 endpoint publik — 0.22.0) |
 | **4** | Autentikasi Portal Klien (NextAuth), CSP ketat, audit log | ✅ (portal klien & audit log hidup; CSP blocking menyusul setelah Report-Only bersih) |
-| **5** | PostgreSQL + Supabase Storage, observability, i18n lanjutan | 🌱 sebagian (Postgres ✅ dual-mode f28c1a0; observability ✅ `/api/health`+`/status` — 0.22.0; Supabase Storage & i18n lanjutan ⏳) |
+| **5** | PostgreSQL + Supabase Storage, observability, i18n lanjutan | 🌱 sebagian (Postgres ✅ dual-mode f28c1a0; observability ✅ `/api/health`+`/status` — 0.22.0; Supabase Storage & i18n lanjutan ⏳; quality gate mutlak ✅ Vitest 30 uji + `ignoreBuildErrors:false` — 0.23.0) |
 
 ---
 
 ## 11. Known Debts (jujur & terukur)
 
-1. `typescript.ignoreBuildErrors: true` di next.config — teknis-debt warisan;
-   CI menjalankan `tsc --noEmit` terpisah sebagai pagar mutu.
+1. ~~`typescript.ignoreBuildErrors: true`~~ — **LUNAS (0.23.0)**: kini `false`;
+   kesalahan tipe menggagalkan build produksi, CI tetap menjalankan `tsc --noEmit`
+   + Vitest 30/30 sebagai gerbang ganda.
 2. ~~Hash-router~~ — LUNAS: App Router nyata sejak migrasi; situs memakai rute kanonik + redirects 301.
 3. SQLite single-writer — dual-mode adapter (f28c1a0) sudah mendukung Postgres produksi; file-mode tetap untuk jalur tanpa env. Skala multi-instans nanti memakai Postgres penuh + rate limiter bersama (Redis/Upstash).

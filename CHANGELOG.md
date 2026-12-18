@@ -7,6 +7,36 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.23.0] — 2026-12-18: Quality Gate Mutlak (Genesis Stage 5 Lanjutan)
+
+### Added
+
+- **Vitest test suite** (30 uji, `bun run test`, <1 dtk) menjaga janji-janji
+  publik dari regresi: SEO God Mode (tepat 1.000+1.000, nol duplikat,
+  **deterministik** di evaluasi modul ulang), rate limiter (blokir tepat di
+  limit+1 + retryAfter, reset jendela, isolasi kunci, clientIpFrom),
+  kalkulator proposal (PGA-72 = 68,4 jt · PGA-165 + 2 add-on = 153,2 jt,
+  durasi kustom, tier P0→P3, kode PNW, tanggal WIB anti-hydration),
+  katalog (166 layanan slug unik + janji harga Desember 2026: PT 7 jt ·
+  CV 4 jt · perubahan alamat PT 5 jt).
+- CI: step **Test unit** wajib hijau sebelum build — job kini
+  **Lint · Typecheck · Test · Build**.
+
+### Changed
+
+- **Debt #1 ARCHITECTURE.md §11 dilunasi**: `typescript.ignoreBuildErrors`
+  true → **false** — kesalahan tipe kini MENGGAGALKAN build produksi,
+  bukan lagi hanya pagar `tsc --noEmit` terpisah di CI.
+
+### Verified
+
+- Vitest 30/30 PASS · ESLint exit 0 · `tsc --noEmit` 0 error · build
+  produksi sukses dengan gerbang tipe aktif (335+ halaman statis utuh).
+- Keputusan terdokumentasi: CSP tetap Report-Only — blocking butuh nonce
+  per-request yang memaksa prerender statis jadi dinamis (regresi
+  performa/SEO); Supabase Storage menunggu kredensial pemilik.
+
+
 ### [0.22.1] — 2026-12-18: README & Worklog Super Lengkap
 
 Rilis dokumentasi murni — nol perubahan kode. README direnovasi menjadi
