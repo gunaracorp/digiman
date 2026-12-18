@@ -1,7 +1,82 @@
 # Worklog — Project DIGIMAN.ID Upgrade (sandbox)
 
-Source repo: https://github.com/prabudanling/digiman.id (cloned to /tmp/digiman-src, content extracted)
+Source repo awal: https://github.com/prabudanling/digiman.id (cloned to /tmp/digiman-src, content extracted)
+Repo kanonik sejak 2026-12: **https://github.com/gunaracorp/digiman** — branch tunggal `main`, CI lint·typecheck·build
 
+---
+
+### 🕰️ Kronologi Empat Era
+
+| Era | Entri | Fokus |
+|:---:|---|---|
+| **I — Fondasi & Super Website** | Task 1-3 s.d. 18 | Brand & design system, landing premium 7 Lapis Langit, i18n ID/EN, Gunara OS 165 dokumen, blog, Proposal Studio ber-PDF, panel admin, DigiAI, SEO God Mode 1.000+1.000, hydration & PDF fix, Legacy 17 Tahun, Dashboard Era (Portal Klien + Mission Control), backup/restore, repo hygiene |
+| **II — Multi-Konten & Portal** | Task "1" (clone ulang) s.d. 23 | Clone repo GitHub, halaman layanan per-slug, 44 → 144 → 165 konten editorial 10 kategori, fix hydration Radix, nomor WA resmi, upgrade premium all, pillar & GSC, portal klien register/login, harga Desember 2026, sempurna 32/32 E2E, konsolidasi satu main |
+| **III — Repo Tunggal & Genesis 1–2** | migrasi-repo-vercel-gunara-os-1 · genesis-stage2-holding-db-1 | Repo baru gunaracorp/digiman + pemulihan riwayat, fix halaman jantung gunara-os, Genesis Stage 2: BusinessUnit & Insight DB-driven + panel admin + fallback statis |
+| **IV — Satu Branch & Reliability** | satu-branch-verification-1 · genesis-stage3-reliability-1 · docs-readme-super-1 | Finalisasi hanya-main di dua sisi, Genesis Stage 3: /api/health + /status + rate limit seluruh endpoint tulis + fix /api/team tanpa auth + CSP Report-Only + security.txt, README & worklog super lengkap |
+
+### 🗂️ Indeks Seluruh Entri (57 sesi)
+
+| # | Task ID | Ringkasan |
+|:---:|---|---|
+| 1 | `1-3` | Foundation — brand assets, design system, layout, database, data library, artwork |
+| 2 | `4-a` | Build component batch A — scroll progress, navbar, hero, marquee, stats, seven-heavens (6 files in src/components/digiman/) |
+| 3 | `4-b` | Build component batch B — services catalog (filterable), paket+pricing & interactive legality calculator, why-us, process timeline (4 files in src/components/digiman/) |
+| 4 | `4-c` | Built components batch C — testimonials marquee, FAQ accordion, contact form section, CTA band, footer, floating widgets, and Digi AI chat widget. |
+| 5 | `5-7` | Backend API routes, page assembly, end-to-end browser verification |
+| 6 | `6-0` | Fase 6 — parsing PGA-165, schema DB baru, seed Gunara OS (5 paket + blog + settings) |
+| 7 | `6-c` | Fitur Blog lengkap — API publik + API admin + komponen list/reader/teaser + lib tipe bersama (dark premium emerald+gold, hash-router #/blog & #/blog/{slug}) |
+| 8 | `6-b` | Gunara OS Explorer — API /api/gunara, lib bersama gunara.ts, full-page explorer (#/os), seksi teaser landing |
+| 9 | `6-a` | Sistem i18n ID/EN (provider, dictionary, language toggle) + retrofit 11 komponen digiman |
+| 10 | `6-e` | Panel Admin lengkap digiman.id (hash #/admin) — auth, dashboard statistik, dan manajemen seluruh konten situs (Pesan, Penawaran, Blog, Layanan, Testimoni, FAQ, Paket, Pengaturan) |
+| 11 | `6-d` | Proposal Studio — generator penawaran profesional (wizard 3 langkah, preview dokumen resmi + print, API publik & admin, mesin hitung murni) |
+| 12 | `7-9` | Integrasi akhir — AppRouter hash multi-view, navbar baru, verifikasi browser end-to-end |
+| 13 | `9` | Fix hydration error tanggal (SSR vs client) + perbaiki output "Cetak / Simpan PDF" proposal yang kecil |
+| 14 | `10` | Branding & SEO entity-building — mengangkat nama Gugun Gunara, Muhammad Lutfi Azmi (prabudanling), Santri Angon, PT Top Konsultan Internasional, digiman.id di Google + 6 profil sosial |
+| 15 | `11` | Perlambat ticker/marquee layanan legal di landing (user: "jangan terlalu cepat, jelek") |
+| 16 | `12` | SEO GOD MODE TIER MAX (1000 kata kunci + 1000 tagar) + README tercantik dengan updates semuanya |
+| 17 | `13` | "Download all yang benar saja" — paket ZIP bersih semua file proyek + tombol unduh |
+| 18 | `14` | Audit & siapkan repo untuk upload GitHub terbaru — jawab "apakah benar hanya ~5.5MB? ada yang ketinggalan?" |
+| 19 | `15-a` | Fondasi data Client Dashboard — skema Prisma baru + seed + API /api/dashboard |
+| 20 | `15-c` | Admin Analytics Dashboard — upgrade ringkasan admin dengan KPI + grafik recharts |
+| 21 | `15-b` | Client Dashboard futuristik 30 fitur premium di #/dashboard |
+| 22 | `15-d` | Integrasi & verifikasi akhir Dashboard Era (15-a/15-b/15-c) + README + commit |
+| 23 | `16` | Audit "apakah semua sudah kebawa?" → deteksi sandbox reset jam 13:47, pulihkan data, bangun sistem backup/restore permanen |
+| 24 | `17` | Narasi kredibilitas "Legacy 17 Tahun" — pengalaman sejak 2009 (McKinsey), mandiri 2013, PT 2022 — tanpa memalsukan tahun badan hukum |
+| 25 | `18` | Hapus fitur "Unduh Kode Sumber" — repo murni siap upload GitHub (request user: kode akan diupload sendiri ke GitHub) |
+| 26 | `19 (Genesis Stage 1)` | GENESIS HOLDING MODE — Stage 1: tata kelola repo, security, & section Arsitektur Holding |
+| 27 | `19-b (hotfix preview)` | Perbaiki "preview refused to connect" setelah Genesis Stage 1 |
+| 28 | `1` | Clone repo github.com/gunaracorp/digiman.id → install → revisi/upgrade SEMUA halaman agar full SEO Google + semua mesin pencari |
+| 29 | `20` | Pastikan setiap layanan punya halaman & landing page sendiri (siap Katalog WhatsApp Business) + buat layanan yang belum ada |
+| 30 | `21` | "tambahkan layanan lain" — tambah 11 layanan baru (33 → 44) lengkap dengan landing page editorial penuh, siap Katalog WhatsApp Business |
+| 31 | `22-f` | Konten editorial 10 layanan kategori kreatif |
+| 32 | `22-b` | Konten editorial 10 layanan kategori pendanaan |
+| 33 | `22-c` | Konten editorial 10 layanan kategori struktur |
+| 34 | `22-g` | Konten editorial 10 layanan kategori pangan-kesehatan |
+| 35 | `22-h` | Konten editorial 10 layanan kategori properti |
+| 36 | `22-e` | Konten editorial 10 layanan kategori kepatuhan-digital |
+| 37 | `22-i` | Konten editorial 10 layanan kategori sdm-organisasi |
+| 38 | `22-j` | Konten editorial 10 layanan kategori resiliensi |
+| 39 | `22-a` | Konten editorial 10 layanan kategori esg |
+| 40 | `22-d` | Konten editorial 10 layanan kategori global |
+| 41 | `22` | "tambahkan 100 layanan lagi yang terbaik yang belum ada di situs konsultan manapun" — 44 → 144 layanan, 10 kategori baru × 10 layanan, seluruhnya dengan landing page editorial penuh + entri Katalog WhatsApp Business |
+| 42 | `23-a` | Konten editorial 7 layanan kategori signature |
+| 43 | `23` | "kembangkan 165 produk resmi dan asli gunara consultant ... belum ada yang dijual dimana pun ... ratusan halaman memasarkan produk" — 144 → 165 layanan (21 baru, 2 kategori baru), seluruhnya landing page editorial penuh + katalog WhatsApp Business + SEO. |
+| 44 | `fix-hydration-1` | Diagnosis & perbaikan error "hydration mismatch" (aria-controls/id Radix) yang dilaporkan user di preview |
+| 45 | `wa-number-1` | Ganti seluruh nomor telepon & WhatsApp ke +62 813-1651-6524 (6281316516524) |
+| 46 | `premium-all-1` | Upgrade SEMUA halaman ke level premium + konten brilliant penarik pengunjung (digiman.id) |
+| 47 | `pillar-gsc-1` | "kirim sitemap ke Google Search Console, lalu minta saya buat artikel pillar tambahan per kategori — makin banyak panduan, makin lebar pintu pengunjung" |
+| 48 | `fix-bug-push-1` | "tolong fix kan semua bug yang ada dan push ghp_... ini sayang" |
+| 49 | `portal-klien-auth-1` | "buatkan portal klien dengan register dan login di #/dashboard" (entri retro — sesi ini tercatat terlambat; pekerjaan sudah di-push sebagai commit portal-klien) |
+| 50 | `sempurnakan-push-1` | "push ke github terus check worklog kita sempurnakan yuk hari ini semua websitenya" |
+| 51 | `update-harga-1` | "updates harga: pendirian PT modal dasar <5M = Rp 7jt, >5M = Rp 9,5jt, perubahan alamat PT = Rp 5jt, pendirian CV = Rp 4jt; push ke github" |
+| 52 | `konsolidasi-satu-main-1` | "hapus semua branch, mergerkan branch hingga hanya 1 main saja, updates semua readme dengan fitur terupdates, aktifkan proteksi branch main" |
+| 53 | `migrasi-repo-vercel-gunara-os-1` | "repo baru gunaracorp/digiman dibuat Vercel, repo lama dihapus biar satu repo; halaman gunara-os (jantung digiman.id) tidak kebuka — fix" |
+| 54 | `genesis-stage2-holding-db-1` | "install repo gunaracorp/digiman dan lanjutkan phase yang belum selesai, fix semua bug, push; setiap perubahan dicatat di worklog; README wajib update; setiap perubahan menaikan versi aplikasi" |
+| 55 | `satu-branch-verification-1` | "tolong hapus branch selain main merge ke main semua agar hanya main saja lalu push lagi ke github" |
+| 56 | `genesis-stage3-reliability-1` | "ghp_… lanjutkan phase selanjutnya dan update lagi ke github" |
+| 57 | `docs-readme-super-1` | "tolong updates readme nya dan worklog yang super lengkap sayang" |
+
+---
 ---
 Task ID: 1-3
 Agent: main (orchestrator)
@@ -1066,3 +1141,29 @@ Work Log:
 Stage Summary:
 - Genesis Stage 3 tuntas: kesehatan sistem kini terpantau (endpoint + halaman publik), seluruh endpoint tulis publik terlindungi rate limit, satu lubang keamanan endpoint warisan ditutup, CSP masuk jalur bertahap yang terukur.
 - Roadmap §10 kini jujur: Stage 3 ✅, Stage 4 ✅ (CSP blocking menyusul), Stage 5 🌱 (sisa Supabase Storage & i18n lanjutan).
+
+---
+Task ID: docs-readme-super-1
+Agent: main (orchestrator)
+Task: "tolong updates readme nya dan worklog yang super lengkap sayang"
+
+Work Log:
+- SANDBOX RECYCLE: clone lokal hilang (direktori kosong) → re-clone fresh dari gunaracorp/digiman; HEAD 7ce03dd (push terakhir), tree bersih — tidak ada pekerjaan yang hilang karena semua sudah di-push sesi sebelumnya.
+- AUDIT README (316 baris): ditemukan bagian USANG dan BOLEH — Peta Rute masih menjelaskan hash-router "#/·#/os·#/admin" padahal situs sudah App Router nyata sejak migrasi; diagram mermaid masih "Route / (force-dynamic)" + "AppRouter hash-based"; tanpa badge CI/versi; tanpa seksi observability, keamanan, rate limit, deployment, data model, roadmap; struktur proyek tidak memuat genesis/, status/, middleware, rate-limit, admin-guard, content/holding.ts.
+- README RENOVASI TOTAL (316 → 460 baris, 17 seksi, daftar isi 3 kolom diperluas):
+  * BADGE: CI GitHub Actions (ci.yml, branch main) + versi 0.22.1 + Prisma SQLite|Postgres + badge /status.
+  * SEKSI BARU "Genesis Holding Layer — Konsep Induk": jargon resmi, tabel sumber data per section (DB BusinessUnit/Insight via /admin/bisnis & /admin/insight vs statis holding.ts), prinsip resiliensi fallback.
+  * SEKSI BARU "API & Observability & Keamanan": tabel 12 endpoint publik + method + fungsi; tabel rate limiting 7 lapis (contact & genesis-contact 5/menit, proposals 3, chat 10, register 3, login 8/5menit, track guard, admin sesi); observability /api/health (kontrak 200/503) + /status (noindex, refresh 30 dtk); tabel keamanan berlapis (auth, middleware, headers, CSP Report-Only, security.txt RFC 9116, SECURITY.md).
+  * SEKSI BARU "Peta Rute (App Router Nyata)": 14 rute utama + infrastruktur mesin (sitemap/robots/feed/llms.txt/security.txt) — melunasi utang dokumentasi hash-router.
+  * SEKSI BARU "Deployment — Vercel + Dual-Mode DB": tabel mode Postgres/SQLite, jalur vercel-build.mjs (db:restore dari backup.json → 335+ halaman prerender data asli → db/** ter-bundle via outputFileTracingIncludes), tabel env vars (POSTGRES_URL, DATABASE_URL, AUTH_SECRET, VERCEL).
+  * SEKSI BARU "Data Model — 27 Tabel Prisma" per kelompok (konten publik, interaksi, portal klien, admin & keamanan) + tautan docs/DATA-MODEL.md.
+  * SEKSI BARU "Roadmap Genesis" — Stage 1-4 ✅, Stage 5 🌱 (sisa Supabase Storage & i18n lanjutan).
+  * STRUKTUR PROYEK & MERMAID diganti total (middleware, dual-mode adapter, fallback statis, observability, keamanan, panel admin, portal klien).
+  * RIWAYAT UPDATE + row #28 (dokumentasi super lengkap ini); JAMINAN KUALITAS + CI GitHub & E2E keamanan/observability Stage 3.
+- WORKLOG SUPER LENGKAP: blok "Peta Riwayat Super Lengkap" disisipkan setelah header — kronologi 4 era pengembangan + INDEKS SELURUH entri Task ID (dibangun programatik dari file ini sendiri, bukan retyping, agar nol entri terlewat) → setiap sesi riwayat bisa dilompati langsung dari peta.
+- VERSIONING: package.json 0.22.0 → 0.22.1 (aturan pemilik: perubahan sekecil apapun menaikkan versi); CHANGELOG 0.22.1 (Added/Fixed); README row #28.
+- VERIFIKASI: README tanpa marker sisip tersisa (grep LANJUT-BAGIAN = 0), 17 seksi terindeks, semua row changelog 1-28 utuh; perubahan docs-only (tidak menyentuh src/) — CI GitHub tetap pagar mutu pada push.
+
+Stage Summary:
+- README kini dokumentasi lengkap yang JUJUR terhadap kondisi terkini (App Router, observability, keamanan berlapis, dual-mode DB, roadmap) — bukan lagi brosur yang meninggalkan sebagian kemampuan aplikasi.
+- Worklog kini punya peta navigasi seluruh sejarah (57 entri, 4 era) — fondasi pengetahuan yang tetap terpelihara karena indeksnya dibangun ulang programatik, bukan diketik manual.

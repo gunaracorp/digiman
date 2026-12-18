@@ -7,6 +7,40 @@ versioning [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### [0.22.1] — 2026-12-18: README & Worklog Super Lengkap
+
+Rilis dokumentasi murni — nol perubahan kode. README direnovasi menjadi
+dokumentasi penuh yang jujur terhadap kondisi terkini; worklog diberi peta
+navigasi seluruh sejarahnya.
+
+### Added
+
+- **README renovasi total (316 → 460 baris, 17 seksi)**: badge CI GitHub
+  Actions + versi; seksi baru **Genesis Holding Layer** (jargon, sumber data
+  per section, prinsip fallback), **API & Observability & Keamanan** (12
+  endpoint publik, tabel rate limit 7 lapis, security berlapis), **Peta Rute
+  App Router nyata**, **Deployment dual-mode DB** + env vars, **Data Model 27
+  tabel**, **Roadmap Genesis**; struktur proyek & diagram arsitektur
+  diperbarui; Riwayat Update + row #28; Jaminan Kualitas + CI + E2E Stage 3.
+- **Worklog "Peta Riwayat Super Lengkap"** setelah header: kronologi **4 era**
+  pengembangan + **indeks 57 entri sesi** — dibangun programatik dari Task ID
+  asli di file itu sendiri (bukan retyping), jadi nol entri terlewat.
+
+### Fixed
+
+- Utang dokumentasi README dilunasi: peta rute hash-router (`#/`·`#/admin`)
+  → App Router nyata; diagram mermaid force-dynamic → arsitektur dual-mode
+  DB + fallback statis + observability + keamanan; struktur proyek kini
+  memuat middleware, genesis/, status/, rate-limit, admin-guard.
+- Header worklog kini mencantumkan repo kanonik gunaracorp/digiman.
+
+### Verified
+
+- README tanpa marker sisip (0 hit), 17 seksi terindeks, riwayat row 1–28
+  utuh; worklog 57 entri terindeks lengkap. Perubahan docs-only — CI
+  lint·typecheck·build tetap pagar mutu di push.
+
+
 ### [0.22.0] — 2026-12-18: Genesis Stage 3 — Observability & Pengerasan Endpoint
 
 Fase ketiga roadmap Genesis (ARCHITECTURE.md §10): pemantauan kesehatan yang
