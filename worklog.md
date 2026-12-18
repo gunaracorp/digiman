@@ -1189,3 +1189,4 @@ Work Log:
 Stage Summary:
 - Build produksi kini gagal keras pada kesalahan tipe — utang tertua repo dilunasi; 30 uji unit menjaga janji publik (SEO 1.000+1.000 deterministik, harga Desember 2026, matematika penawaran, rate limit) dari regresi di setiap push.
 - Keputusan arsitektur terdokumentasi jujur: CSP blocking ditunda dengan alasan teknis, Supabase Storage menunggu kredensial — tidak ada yang diklaim selesai tanpa bukti.
+LAMPIRAN CI (0.23.0): push pertama 2fddb34 CI GAGAL — step Test unit: "No test files found". Akar masalah: .gitignore warisan sandbox masih memuat /tests/ dan tests/ sehingga kedua berkas uji tidak ikut commit (lokal pass, CI tak menemukan berkasnya — pelajaran: verifikasi git ls-files sebelum push berkas baru). Perbaikan: kedua pola dihapus dari .gitignore (dengan catatan first-class), suite ter-push ulang di b5f456c → CI hijau penuh (Lint · Typecheck · Test · Build 30/30).
